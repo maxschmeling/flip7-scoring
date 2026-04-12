@@ -12,7 +12,7 @@
     .card{background:#151a38;border:1px solid #2a2f5c;border-radius:14px;padding:12px;margin-bottom:12px}
     h1{margin:0 0 6px}.sub{color:var(--muted);margin:0 0 12px}
     form{display:grid;grid-template-columns:2fr 1fr auto;gap:8px}
-    input,button{border-radius:10px;border:1px solid #323866;background:#101532;color:var(--text);padding:10px}
+    input,button{border-radius:10px;border:1px solid #323866;background:#101532;color:var(--text);padding:10px;font-size:16px}
     button{cursor:pointer;background:linear-gradient(#2b3367,#222956)}
     .toolbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
     .small{padding:6px 9px;font-size:.85rem}
@@ -94,7 +94,7 @@ function update(id,action){
 function render(persist=false){
   if(persist) save();
   if(openId) localStorage.setItem(openKey,openId); else localStorage.removeItem(openKey);
-  const sorted=[...state].sort((a,b)=>b.score-a.score);
+  const sorted=[...state].sort((a,b)=> (b.score-a.score) || a.name.localeCompare(b.name));
   const leaderScore=sorted[0]?.score??0;
   const winners=sorted.filter(p=>p.score>=TARGET&&p.score===leaderScore).map(p=>p.id);
 
@@ -109,7 +109,7 @@ function render(persist=false){
     const row=document.createElement('div');
     row.className=`row ${isLeader?'leader':''} ${isWinner?'winner':''} ${isOpen?'active':''}`;
     row.innerHTML=`<div class="name">${p.name}${isWinner?' 👑':''}</div><div class="bar-shell"><div class="bar" style="width:${pct}%"></div></div><div class="score">${p.score}</div>`;
-    row.addEventListener('click',()=>{openId=(openId===p.id?null:p.id);render(false)});
+    row.addEventListener('click',()=>{openId=p.id;render(false)});
     chartEl.appendChild(row);
 
     const controls=document.createElement('div');
