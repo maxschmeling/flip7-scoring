@@ -5,234 +5,148 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flip 7 Scoreboard</title>
   <style>
-    :root {
-      --bg: #0f1226;
-      --panel: #171a35;
-      --text: #eef1ff;
-      --muted: #aab2db;
-      --accent: #6ea8fe;
-      --lead: #59f29b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at 20% 10%, #202552, var(--bg));
-      color: var(--text);
-      min-height: 100vh;
-      padding: 18px;
-    }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; }
-    .sub { color: var(--muted); margin-bottom: 14px; }
-    .card {
-      background: #151a38;
-      border: 1px solid #2a2f5c;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    form { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; }
-    input, button {
-      border-radius: 10px;
-      border: 1px solid #323866;
-      background: #101532;
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    button { cursor: pointer; background: linear-gradient(#2b3367, #222956); }
-    .toolbar { display:flex; gap:8px; margin-top:10px; flex-wrap: wrap; }
-    .small { padding: 6px 9px; font-size: .85rem; }
+    :root { --bg:#0f1226; --text:#eef1ff; --muted:#aab2db; --accent:#6ea8fe; --lead:#59f29b; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at 20% 10%,#202552,var(--bg));color:var(--text);padding:16px}
+    .wrap{max-width:900px;margin:0 auto}
+    .card{background:#151a38;border:1px solid #2a2f5c;border-radius:14px;padding:12px;margin-bottom:12px}
+    h1{margin:0 0 6px}.sub{color:var(--muted);margin:0 0 12px}
+    form{display:grid;grid-template-columns:2fr 1fr auto;gap:8px}
+    input,button{border-radius:10px;border:1px solid #323866;background:#101532;color:var(--text);padding:10px}
+    button{cursor:pointer;background:linear-gradient(#2b3367,#222956)}
+    .toolbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+    .small{padding:6px 9px;font-size:.85rem}
 
-    .chart { border: 1px solid #2f3567; border-radius: 12px; padding: 10px; background: #12173a; }
-    .chart-head, .row {
-      display: grid;
-      grid-template-columns: 120px minmax(0, 1fr) 60px;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 4px;
-    }
-    .chart-head { color: var(--muted); font-size: .8rem; padding-top: 2px; }
-    .row { border-top: 1px solid #252c5b; }
-    .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar-shell {
-      width: 100%; height: 18px; border-radius: 999px;
-      background: #0c1029; border: 1px solid #2c3364; overflow: hidden;
-    }
-    .bar {
-      height: 100%; width: 0; transition: width .45s ease;
-      background: linear-gradient(90deg, var(--accent), #91baff);
-    }
-    .leader .bar { background: linear-gradient(90deg, #36d982, var(--lead)); }
-    .score { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .winner { box-shadow: inset 0 0 0 1px #3ad888; border-radius: 8px; animation: pulse .9s ease-in-out infinite alternate; }
-    .crown { margin-left: 5px; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.01); } }
+    .chart-head,.row{display:grid;grid-template-columns:90px minmax(0,1fr) 52px;gap:8px;align-items:center;padding:8px 4px}
+    .chart-head{color:var(--muted);font-size:.8rem}
+    .row{border-top:1px solid #252c5b;cursor:pointer;border-radius:8px}
+    .row.active{background:#1a214a}
+    .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bar-shell{height:18px;border-radius:999px;background:#0c1029;border:1px solid #2c3364;overflow:hidden}
+    .bar{height:100%;width:0;transition:width .4s ease;background:linear-gradient(90deg,var(--accent),#91baff)}
+    .leader .bar{background:linear-gradient(90deg,#36d982,var(--lead))}
+    .score{text-align:right;font-weight:800}
+    .winner{box-shadow:inset 0 0 0 1px #3ad888;animation:pulse .9s ease-in-out infinite alternate}
+    @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.01)}}
 
-    .edit-list { display: grid; gap: 8px; }
-    .edit-row {
-      display: grid;
-      grid-template-columns: 120px 1fr;
-      gap: 8px;
-      align-items: center;
-      border-top: 1px solid #252c5b;
-      padding-top: 8px;
-    }
-    .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .controls input { width: 78px; padding: 6px 8px; }
+    .controls{display:none;margin:6px 0 2px 0;padding:0 4px 8px 4px}
+    .controls.show{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .controls input{width:78px;padding:6px 8px}
 
-    .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-    .piece { position: absolute; width: 8px; height: 14px; top: -20px; opacity: .9; animation: fall linear forwards; }
-    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 1; } }
+    .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+    .piece{position:absolute;width:8px;height:14px;top:-20px;opacity:.9;animation:fall linear forwards}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:1}}
 
-    @media (max-width: 760px) {
-      form { grid-template-columns: 1fr; }
-      .chart-head, .row { grid-template-columns: 80px minmax(0,1fr) 44px; }
-      .name, .score { font-size: .9rem; }
-      .edit-row { grid-template-columns: 1fr; }
-    }
+    @media (max-width:760px){form{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Flip 7 Scoreboard</h1>
-    <div class="sub">Single combined chart for all players. First to <strong>200</strong> wins.</div>
+<div class="wrap">
+  <h1>Flip 7 Scoreboard</h1>
+  <p class="sub">Tap a player row to edit score. First to <b>200</b> wins.</p>
 
-    <div class="card">
-      <form id="addPlayerForm">
-        <input id="playerName" placeholder="Player name" required maxlength="24" />
-        <input id="startScore" type="number" value="0" min="0" max="200" step="1" />
-        <button type="submit">Add Player</button>
-      </form>
-      <div class="toolbar">
-        <button id="resetBtn" class="small" type="button">Reset Scores</button>
-        <button id="clearBtn" class="small" type="button">Clear Players</button>
-      </div>
-    </div>
-
-    <div class="card chart" id="chart"></div>
-    <div class="card">
-      <div style="font-weight:700; margin-bottom:8px">Score Controls</div>
-      <div class="edit-list" id="editList"></div>
+  <div class="card">
+    <form id="addPlayerForm">
+      <input id="playerName" placeholder="Player name" required maxlength="24" />
+      <input id="startScore" type="number" value="0" min="0" max="200" step="1" />
+      <button type="submit">Add Player</button>
+    </form>
+    <div class="toolbar">
+      <button id="resetBtn" class="small" type="button">Reset Scores</button>
+      <button id="clearBtn" class="small" type="button">Clear Players</button>
     </div>
   </div>
 
-  <div class="confetti" id="confetti"></div>
+  <div class="card" id="chart"></div>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+const TARGET=200;
+const stateKey='flip7-scoreboard-v4';
+const openKey='flip7-scoreboard-open-row';
+const chartEl=document.getElementById('chart');
+const confettiEl=document.getElementById('confetti');
+let state=JSON.parse(localStorage.getItem(stateKey)||'[]');
+let openId=localStorage.getItem(openKey)||null;
+const save=()=>localStorage.setItem(stateKey,JSON.stringify(state));
 
-  <script>
-    const TARGET = 200;
-    const stateKey = 'flip7-scoreboard-v3';
-    const chartEl = document.getElementById('chart');
-    const editListEl = document.getElementById('editList');
-    const confettiEl = document.getElementById('confetti');
-    let state = JSON.parse(localStorage.getItem(stateKey) || '[]');
-    const save = () => localStorage.setItem(stateKey, JSON.stringify(state));
+function celebrate(){
+  confettiEl.innerHTML='';
+  const colors=['#ffd166','#ef476f','#06d6a0','#118ab2','#ffffff'];
+  for(let i=0;i<90;i++){const p=document.createElement('div');p.className='piece';p.style.left=Math.random()*100+'vw';p.style.background=colors[i%colors.length];p.style.animationDuration=(1800+Math.random()*2200)+'ms';confettiEl.appendChild(p)}
+  setTimeout(()=>confettiEl.innerHTML='',4000);
+}
 
-    function celebrate() {
-      confettiEl.innerHTML = '';
-      const colors = ['#ffd166','#ef476f','#06d6a0','#118ab2','#ffffff'];
-      for (let i = 0; i < 100; i++) {
-        const p = document.createElement('div');
-        p.className = 'piece';
-        p.style.left = Math.random() * 100 + 'vw';
-        p.style.background = colors[i % colors.length];
-        p.style.animationDuration = (1800 + Math.random() * 2200) + 'ms';
-        confettiEl.appendChild(p);
-      }
-      setTimeout(() => confettiEl.innerHTML = '', 4200);
-    }
+function update(id,action){
+  const p=state.find(x=>x.id===id); if(!p) return;
+  if(action==='plus1') p.score+=1;
+  if(action==='plus10') p.score+=10;
+  if(action==='minus1') p.score=Math.max(0,p.score-1);
+  if(action==='minus10') p.score=Math.max(0,p.score-10);
+  if(action==='remove') state=state.filter(x=>x.id!==id);
+  if(action==='set'){
+    const input=document.querySelector(`.controls input[data-id="${id}"]`);
+    p.score=Math.max(0,Number(input?.value||0));
+  }
+  render(true);
+}
 
-    function render(persist = false) {
-      if (persist) save();
-      const sorted = [...state].sort((a, b) => b.score - a.score);
-      const leaderScore = sorted[0]?.score ?? 0;
-      const winners = sorted.filter(p => p.score >= TARGET && p.score === leaderScore).map(p => p.id);
+function render(persist=false){
+  if(persist) save();
+  if(openId) localStorage.setItem(openKey,openId); else localStorage.removeItem(openKey);
+  const sorted=[...state].sort((a,b)=>b.score-a.score);
+  const leaderScore=sorted[0]?.score??0;
+  const winners=sorted.filter(p=>p.score>=TARGET&&p.score===leaderScore).map(p=>p.id);
 
-      if (!sorted.length) {
-        chartEl.innerHTML = '<div style="color:#aab2db">No players yet. Add players above.</div>';
-        editListEl.innerHTML = '<div style="color:#aab2db">No score controls yet.</div>';
-        return;
-      }
+  if(!sorted.length){chartEl.innerHTML='<div style="color:#aab2db">No players yet. Add players above.</div>';return;}
 
-      chartEl.innerHTML = '<div class="chart-head"><div>Player</div><div>Progress to 200</div><div style="text-align:right">Score</div></div>';
-      editListEl.innerHTML = '';
+  chartEl.innerHTML='<div class="chart-head"><div>Player</div><div>Progress to 200</div><div style="text-align:right">Score</div></div>';
 
-      sorted.forEach((p, idx) => {
-        const pct = Math.min(100, (p.score / TARGET) * 100);
-        const isLeader = idx === 0;
-        const isWinner = winners.includes(p.id);
+  sorted.forEach((p,idx)=>{
+    const pct=Math.min(100,(p.score/TARGET)*100);
+    const isLeader=idx===0, isWinner=winners.includes(p.id), isOpen=openId===p.id;
 
-        const row = document.createElement('div');
-        row.className = `row ${isLeader ? 'leader' : ''} ${isWinner ? 'winner' : ''}`;
-        row.innerHTML = `
-          <div class="name">${p.name}${isWinner ? '<span class="crown">👑</span>' : ''}</div>
-          <div class="bar-shell"><div class="bar" style="width:${pct}%"></div></div>
-          <div class="score">${p.score}</div>
-        `;
-        chartEl.appendChild(row);
+    const row=document.createElement('div');
+    row.className=`row ${isLeader?'leader':''} ${isWinner?'winner':''} ${isOpen?'active':''}`;
+    row.innerHTML=`<div class="name">${p.name}${isWinner?' 👑':''}</div><div class="bar-shell"><div class="bar" style="width:${pct}%"></div></div><div class="score">${p.score}</div>`;
+    row.addEventListener('click',()=>{openId=(openId===p.id?null:p.id);render(false)});
+    chartEl.appendChild(row);
 
-        const edit = document.createElement('div');
-        edit.className = 'edit-row';
-        edit.innerHTML = `
-          <div class="name" style="font-weight:600">${p.name}</div>
-          <div class="controls">
-            <button class="small" data-id="${p.id}" data-action="minus10">-10</button>
-            <button class="small" data-id="${p.id}" data-action="minus1">-1</button>
-            <button class="small" data-id="${p.id}" data-action="plus1">+1</button>
-            <button class="small" data-id="${p.id}" data-action="plus10">+10</button>
-            <input type="number" min="0" max="999" value="${p.score}" data-id="${p.id}" />
-            <button class="small" data-id="${p.id}" data-action="set">Set</button>
-            <button class="small" data-id="${p.id}" data-action="remove">Remove</button>
-          </div>
-        `;
-        editListEl.appendChild(edit);
-      });
+    const controls=document.createElement('div');
+    controls.className='controls '+(isOpen?'show':'');
+    controls.innerHTML=`
+      <button class="small" data-id="${p.id}" data-action="minus10">-10</button>
+      <button class="small" data-id="${p.id}" data-action="minus1">-1</button>
+      <button class="small" data-id="${p.id}" data-action="plus1">+1</button>
+      <button class="small" data-id="${p.id}" data-action="plus10">+10</button>
+      <input type="number" min="0" max="999" value="${p.score}" data-id="${p.id}" />
+      <button class="small" data-id="${p.id}" data-action="set">Set</button>
+      <button class="small" data-id="${p.id}" data-action="remove">Remove</button>
+    `;
+    controls.addEventListener('click',(e)=>{e.stopPropagation();const t=e.target;const a=t?.dataset?.action;const id=t?.dataset?.id;if(a&&id) update(id,a)});
+    chartEl.appendChild(controls);
+  });
 
-      if (winners.length) celebrate();
-    }
+  if(winners.length) celebrate();
+}
 
-    editListEl.addEventListener('click', (e) => {
-      const id = e.target?.dataset?.id;
-      const action = e.target?.dataset?.action;
-      if (!id || !action) return;
-      const p = state.find(x => x.id === id);
-      if (!p) return;
-      if (action === 'plus1') p.score += 1;
-      if (action === 'plus10') p.score += 10;
-      if (action === 'minus1') p.score = Math.max(0, p.score - 1);
-      if (action === 'minus10') p.score = Math.max(0, p.score - 10);
-      if (action === 'remove') state = state.filter(x => x.id !== id);
-      if (action === 'set') {
-        const input = editListEl.querySelector(`input[data-id="${id}"]`);
-        p.score = Math.max(0, Number(input?.value || 0));
-      }
-      render(true);
-    });
+document.getElementById('addPlayerForm').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const name=document.getElementById('playerName').value.trim();
+  const score=Number(document.getElementById('startScore').value||0);
+  if(!name) return;
+  const id=crypto.randomUUID();
+  state.push({id,name,score:Math.max(0,score)});
+  openId=id;
+  document.getElementById('playerName').value='';
+  document.getElementById('startScore').value='0';
+  render(true);
+});
 
-    document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('playerName').value.trim();
-      const score = Number(document.getElementById('startScore').value || 0);
-      if (!name) return;
-      state.push({ id: crypto.randomUUID(), name, score: Math.max(0, score) });
-      document.getElementById('playerName').value = '';
-      document.getElementById('startScore').value = '0';
-      render(true);
-    });
+document.getElementById('resetBtn').addEventListener('click',()=>{state=state.map(p=>({...p,score:0}));render(true)});
+document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Clear all players?')){state=[];openId=null;render(true)}});
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      state = state.map(p => ({ ...p, score: 0 }));
-      render(true);
-    });
-
-    document.getElementById('clearBtn').addEventListener('click', () => {
-      if (!confirm('Clear all players?')) return;
-      state = [];
-      render(true);
-    });
-
-    render();
-  </script>
+render();
+</script>
 </body>
 </html>
