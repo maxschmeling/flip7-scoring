@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Flip 7 Scoreboard</title>
   <style>
     :root { --bg:#0f1226; --text:#eef1ff; --muted:#aab2db; --accent:#6ea8fe; --lead:#59f29b; }
@@ -12,7 +12,8 @@
     .card{background:#151a38;border:1px solid #2a2f5c;border-radius:14px;padding:12px;margin-bottom:12px}
     h1{margin:0 0 6px}.sub{color:var(--muted);margin:0 0 12px}
     form{display:grid;grid-template-columns:2fr 1fr auto;gap:8px}
-    input,button{border-radius:10px;border:1px solid #323866;background:#101532;color:var(--text);padding:10px;font-size:16px}
+    input,button{border-radius:10px;border:1px solid #323866;background:#101532;color:var(--text);padding:10px;font-size:16px;line-height:1.2}
+    input[type="text"],input[type="number"]{font-size:16px !important}
     button{cursor:pointer;background:linear-gradient(#2b3367,#222956)}
     .toolbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
     .small{padding:6px 9px;font-size:.85rem}
