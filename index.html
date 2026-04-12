@@ -12,8 +12,6 @@
       --muted: #aab2db;
       --accent: #6ea8fe;
       --lead: #59f29b;
-      --warn: #ffcf5a;
-      --danger: #ff6b8a;
     }
     * { box-sizing: border-box; }
     body {
@@ -24,48 +22,62 @@
       min-height: 100vh;
       padding: 24px;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 2vw, 2.2rem); }
-    .sub { color: var(--muted); margin-bottom: 18px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; }
+    .sub { color: var(--muted); margin-bottom: 16px; }
     .card {
-      background: color-mix(in srgb, var(--panel), #ffffff 3%);
+      background: #151a38;
       border: 1px solid #2a2f5c;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,.2);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
     form { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; }
     input, button {
       border-radius: 10px;
       border: 1px solid #323866;
-      background: #111533;
+      background: #101532;
       color: var(--text);
       padding: 10px 12px;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
     button { cursor: pointer; background: linear-gradient(#2b3367, #222956); }
-    button:hover { filter: brightness(1.08); }
-    .players { display: grid; gap: 10px; }
-    .player {
-      padding: 12px;
+    .toolbar { display:flex; gap:8px; margin-top:10px; }
+    .small { padding: 6px 9px; font-size: .85rem; }
+
+    .chart {
       border: 1px solid #2f3567;
       border-radius: 12px;
+      padding: 10px;
       background: #12173a;
-      position: relative;
-      overflow: hidden;
     }
-    .row { display:flex; justify-content:space-between; align-items:center; gap: 10px; }
-    .name { font-weight: 700; }
-    .score { font-variant-numeric: tabular-nums; font-weight: 800; }
+    .chart-head {
+      display: grid;
+      grid-template-columns: 160px 1fr 90px 260px;
+      gap: 10px;
+      color: var(--muted);
+      font-size: .8rem;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 160px 1fr 90px 260px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 4px;
+      border-top: 1px solid #252c5b;
+    }
+    .row:first-of-type { border-top: 0; }
+    .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bar-shell {
       width: 100%;
-      height: 16px;
+      height: 18px;
       border-radius: 999px;
       background: #0c1029;
       border: 1px solid #2c3364;
       overflow: hidden;
-      margin: 10px 0;
+      position: relative;
     }
     .bar {
       height: 100%;
@@ -73,41 +85,31 @@
       transition: width .45s ease;
       background: linear-gradient(90deg, var(--accent), #91baff);
     }
-    .player.leader .bar { background: linear-gradient(90deg, #36d982, var(--lead)); }
-    .meta { color: var(--muted); font-size: .9rem; }
-    .actions { display:flex; gap:8px; }
-    .small { font-size:.9rem; padding: 6px 9px; }
-    .winner {
-      animation: pulse 900ms ease-in-out infinite alternate;
-      border-color: #4de89a;
-      box-shadow: inset 0 0 0 1px #3ad888, 0 0 30px rgba(91,242,155,.25);
+    .leader .bar { background: linear-gradient(90deg, #36d982, var(--lead)); }
+    .score { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+    .controls { display:flex; gap:6px; justify-content:flex-end; align-items:center; }
+    .controls input { width: 70px; padding: 6px 8px; }
+    .winner { box-shadow: inset 0 0 0 1px #3ad888; border-radius: 8px; animation: pulse .9s ease-in-out infinite alternate; }
+    .crown { margin-left: 6px; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.01); } }
+
+    .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .piece { position: absolute; width: 8px; height: 14px; top: -20px; opacity: .9; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 1; } }
+
+    @media (max-width: 900px) {
+      form { grid-template-columns: 1fr; }
+      .chart-head { display:none; }
+      .row { grid-template-columns: 1fr; gap: 6px; }
+      .score { text-align: left; }
+      .controls { justify-content: flex-start; flex-wrap: wrap; }
     }
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.01); }
-    }
-    .crown { margin-left: 6px; filter: drop-shadow(0 0 8px #ffd666); }
-    .confetti {
-      position: fixed; inset: 0; pointer-events: none; overflow: hidden;
-    }
-    .piece {
-      position: absolute;
-      width: 8px; height: 14px;
-      top: -20px;
-      opacity: .9;
-      animation: fall linear forwards;
-    }
-    @keyframes fall {
-      to { transform: translateY(110vh) rotate(720deg); opacity: 1; }
-    }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px; }
-    @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Flip 7 Scoreboard</h1>
-    <div class="sub">First to <strong>200</strong> wins. Bars show progress so the leader pops instantly.</div>
+    <div class="sub">Single chart view. First to <strong>200</strong> wins.</div>
 
     <div class="card">
       <form id="addPlayerForm">
@@ -121,51 +123,31 @@
       </div>
     </div>
 
-    <div id="players" class="players"></div>
+    <div class="card chart" id="chart"></div>
   </div>
 
   <div class="confetti" id="confetti"></div>
 
   <script>
     const TARGET = 200;
-    const stateKey = 'flip7-scoreboard-v1';
-    const playersEl = document.getElementById('players');
+    const stateKey = 'flip7-scoreboard-v2';
+    const chartEl = document.getElementById('chart');
     const confettiEl = document.getElementById('confetti');
-
     let state = JSON.parse(localStorage.getItem(stateKey) || '[]');
-
     const save = () => localStorage.setItem(stateKey, JSON.stringify(state));
 
     const celebrate = () => {
       confettiEl.innerHTML = '';
       const colors = ['#ffd166','#ef476f','#06d6a0','#118ab2','#ffffff'];
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < 100; i++) {
         const p = document.createElement('div');
         p.className = 'piece';
         p.style.left = Math.random() * 100 + 'vw';
         p.style.background = colors[i % colors.length];
         p.style.animationDuration = (1800 + Math.random()*2200) + 'ms';
-        p.style.animationDelay = (Math.random()*500) + 'ms';
         confettiEl.appendChild(p);
       }
-      setTimeout(() => confettiEl.innerHTML = '', 4600);
-    };
-
-    const updateScore = (id, delta) => {
-      const p = state.find(x => x.id === id);
-      p.score = Math.max(0, p.score + delta);
-      render(true);
-    };
-
-    const setScore = (id, value) => {
-      const p = state.find(x => x.id === id);
-      p.score = Math.min(999, Math.max(0, Number(value || 0)));
-      render(true);
-    };
-
-    const removePlayer = (id) => {
-      state = state.filter(p => p.id !== id);
-      render(true);
+      setTimeout(() => confettiEl.innerHTML = '', 4200);
     };
 
     const render = (persist = false) => {
@@ -174,57 +156,59 @@
       const leaderScore = sorted[0]?.score ?? 0;
       const winners = sorted.filter(p => p.score >= TARGET && p.score === leaderScore).map(p => p.id);
 
-      playersEl.innerHTML = '';
+      if (!sorted.length) {
+        chartEl.innerHTML = '<div style="color:#aab2db">No players yet. Add players above.</div>';
+        return;
+      }
+
+      chartEl.innerHTML = `
+        <div class="chart-head">
+          <div>Player</div>
+          <div>Progress to 200</div>
+          <div style="text-align:right">Score</div>
+          <div style="text-align:right">Controls</div>
+        </div>
+      `;
+
       sorted.forEach((p, idx) => {
         const pct = Math.min(100, (p.score / TARGET) * 100);
-        const remain = Math.max(0, TARGET - p.score);
         const isLeader = idx === 0;
         const isWinner = winners.includes(p.id);
-
-        const card = document.createElement('div');
-        card.className = `player ${isLeader ? 'leader' : ''} ${isWinner ? 'winner' : ''}`;
-
-        card.innerHTML = `
-          <div class="row">
-            <div class="name">${p.name}${isWinner ? '<span class="crown">👑</span>' : ''}</div>
-            <div class="score">${p.score}</div>
-          </div>
+        const row = document.createElement('div');
+        row.className = `row ${isLeader ? 'leader' : ''} ${isWinner ? 'winner' : ''}`;
+        row.innerHTML = `
+          <div class="name">${p.name}${isWinner ? '<span class="crown">👑</span>' : ''}</div>
           <div class="bar-shell"><div class="bar" style="width:${pct}%"></div></div>
-          <div class="row">
-            <div class="meta">${remain === 0 ? 'At/over 200 ✅' : `${remain} to 200`}</div>
-            <div class="actions">
-              <button class="small" data-action="minus10">-10</button>
-              <button class="small" data-action="minus1">-1</button>
-              <button class="small" data-action="plus1">+1</button>
-              <button class="small" data-action="plus10">+10</button>
-              <button class="small" data-action="remove">Remove</button>
-            </div>
-          </div>
-          <div style="margin-top:8px">
-            <input aria-label="Set score for ${p.name}" type="number" min="0" max="999" value="${p.score}" style="width:120px" />
+          <div class="score">${p.score}</div>
+          <div class="controls">
+            <button class="small" data-action="minus10">-10</button>
+            <button class="small" data-action="minus1">-1</button>
+            <button class="small" data-action="plus1">+1</button>
+            <button class="small" data-action="plus10">+10</button>
+            <input type="number" min="0" max="999" value="${p.score}" />
             <button class="small" data-action="set">Set</button>
+            <button class="small" data-action="remove">Remove</button>
           </div>
         `;
 
-        const input = card.querySelector('input[type="number"]');
-        card.addEventListener('click', (e) => {
+        row.addEventListener('click', (e) => {
           const action = e.target?.dataset?.action;
           if (!action) return;
-          if (action === 'plus1') updateScore(p.id, 1);
-          if (action === 'plus10') updateScore(p.id, 10);
-          if (action === 'minus1') updateScore(p.id, -1);
-          if (action === 'minus10') updateScore(p.id, -10);
-          if (action === 'remove') removePlayer(p.id);
-          if (action === 'set') setScore(p.id, input.value);
+          const player = state.find(x => x.id === p.id);
+          const input = row.querySelector('input[type="number"]');
+          if (action === 'plus1') player.score += 1;
+          if (action === 'plus10') player.score += 10;
+          if (action === 'minus1') player.score = Math.max(0, player.score - 1);
+          if (action === 'minus10') player.score = Math.max(0, player.score - 10);
+          if (action === 'set') player.score = Math.max(0, Number(input.value || 0));
+          if (action === 'remove') state = state.filter(x => x.id !== p.id);
+          render(true);
         });
 
-        playersEl.appendChild(card);
+        chartEl.appendChild(row);
       });
 
       if (winners.length) celebrate();
-      if (!state.length) {
-        playersEl.innerHTML = `<div class="card">No players yet. Add everyone and start scoring.</div>`;
-      }
     };
 
     document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
