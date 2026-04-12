@@ -20,11 +20,11 @@
       background: radial-gradient(circle at 20% 10%, #202552, var(--bg));
       color: var(--text);
       min-height: 100vh;
-      padding: 24px;
+      padding: 18px;
     }
     .wrap { max-width: 980px; margin: 0 auto; }
     h1 { margin: 0 0 6px; }
-    .sub { color: var(--muted); margin-bottom: 16px; }
+    .sub { color: var(--muted); margin-bottom: 14px; }
     .card {
       background: #151a38;
       border: 1px solid #2a2f5c;
@@ -42,74 +42,62 @@
       font-size: 0.95rem;
     }
     button { cursor: pointer; background: linear-gradient(#2b3367, #222956); }
-    .toolbar { display:flex; gap:8px; margin-top:10px; }
+    .toolbar { display:flex; gap:8px; margin-top:10px; flex-wrap: wrap; }
     .small { padding: 6px 9px; font-size: .85rem; }
 
-    .chart {
-      border: 1px solid #2f3567;
-      border-radius: 12px;
-      padding: 10px;
-      background: #12173a;
-    }
-    .chart-head {
+    .chart { border: 1px solid #2f3567; border-radius: 12px; padding: 10px; background: #12173a; }
+    .chart-head, .row {
       display: grid;
-      grid-template-columns: 160px 1fr 90px 260px;
-      gap: 10px;
-      color: var(--muted);
-      font-size: .8rem;
-      margin-bottom: 6px;
-      padding: 0 4px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 160px 1fr 90px 260px;
-      gap: 10px;
+      grid-template-columns: 120px minmax(0, 1fr) 60px;
+      gap: 8px;
       align-items: center;
       padding: 8px 4px;
-      border-top: 1px solid #252c5b;
     }
-    .row:first-of-type { border-top: 0; }
+    .chart-head { color: var(--muted); font-size: .8rem; padding-top: 2px; }
+    .row { border-top: 1px solid #252c5b; }
     .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bar-shell {
-      width: 100%;
-      height: 18px;
-      border-radius: 999px;
-      background: #0c1029;
-      border: 1px solid #2c3364;
-      overflow: hidden;
-      position: relative;
+      width: 100%; height: 18px; border-radius: 999px;
+      background: #0c1029; border: 1px solid #2c3364; overflow: hidden;
     }
     .bar {
-      height: 100%;
-      width: 0;
-      transition: width .45s ease;
+      height: 100%; width: 0; transition: width .45s ease;
       background: linear-gradient(90deg, var(--accent), #91baff);
     }
     .leader .bar { background: linear-gradient(90deg, #36d982, var(--lead)); }
-    .score { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-    .controls { display:flex; gap:6px; justify-content:flex-end; align-items:center; }
-    .controls input { width: 70px; padding: 6px 8px; }
+    .score { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
     .winner { box-shadow: inset 0 0 0 1px #3ad888; border-radius: 8px; animation: pulse .9s ease-in-out infinite alternate; }
-    .crown { margin-left: 6px; }
+    .crown { margin-left: 5px; }
     @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.01); } }
+
+    .edit-list { display: grid; gap: 8px; }
+    .edit-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 8px;
+      align-items: center;
+      border-top: 1px solid #252c5b;
+      padding-top: 8px;
+    }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .controls input { width: 78px; padding: 6px 8px; }
 
     .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
     .piece { position: absolute; width: 8px; height: 14px; top: -20px; opacity: .9; animation: fall linear forwards; }
     @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 1; } }
 
-    @media (max-width: 900px) {
+    @media (max-width: 760px) {
       form { grid-template-columns: 1fr; }
-      .chart-head { display:none; }
-      .row { grid-template-columns: 1fr; gap: 6px; }
-      .score { text-align: left; }
-      .controls { justify-content: flex-start; flex-wrap: wrap; }
+      .chart-head, .row { grid-template-columns: 80px minmax(0,1fr) 44px; }
+      .name, .score { font-size: .9rem; }
+      .edit-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Flip 7 Scoreboard</h1>
-    <div class="sub">Single chart view. First to <strong>200</strong> wins.</div>
+    <div class="sub">Single combined chart for all players. First to <strong>200</strong> wins.</div>
 
     <div class="card">
       <form id="addPlayerForm">
@@ -124,19 +112,24 @@
     </div>
 
     <div class="card chart" id="chart"></div>
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px">Score Controls</div>
+      <div class="edit-list" id="editList"></div>
+    </div>
   </div>
 
   <div class="confetti" id="confetti"></div>
 
   <script>
     const TARGET = 200;
-    const stateKey = 'flip7-scoreboard-v2';
+    const stateKey = 'flip7-scoreboard-v3';
     const chartEl = document.getElementById('chart');
+    const editListEl = document.getElementById('editList');
     const confettiEl = document.getElementById('confetti');
     let state = JSON.parse(localStorage.getItem(stateKey) || '[]');
     const save = () => localStorage.setItem(stateKey, JSON.stringify(state));
 
-    const celebrate = () => {
+    function celebrate() {
       confettiEl.innerHTML = '';
       const colors = ['#ffd166','#ef476f','#06d6a0','#118ab2','#ffffff'];
       for (let i = 0; i < 100; i++) {
@@ -144,72 +137,78 @@
         p.className = 'piece';
         p.style.left = Math.random() * 100 + 'vw';
         p.style.background = colors[i % colors.length];
-        p.style.animationDuration = (1800 + Math.random()*2200) + 'ms';
+        p.style.animationDuration = (1800 + Math.random() * 2200) + 'ms';
         confettiEl.appendChild(p);
       }
       setTimeout(() => confettiEl.innerHTML = '', 4200);
-    };
+    }
 
-    const render = (persist = false) => {
+    function render(persist = false) {
       if (persist) save();
-      const sorted = [...state].sort((a,b) => b.score - a.score);
+      const sorted = [...state].sort((a, b) => b.score - a.score);
       const leaderScore = sorted[0]?.score ?? 0;
       const winners = sorted.filter(p => p.score >= TARGET && p.score === leaderScore).map(p => p.id);
 
       if (!sorted.length) {
         chartEl.innerHTML = '<div style="color:#aab2db">No players yet. Add players above.</div>';
+        editListEl.innerHTML = '<div style="color:#aab2db">No score controls yet.</div>';
         return;
       }
 
-      chartEl.innerHTML = `
-        <div class="chart-head">
-          <div>Player</div>
-          <div>Progress to 200</div>
-          <div style="text-align:right">Score</div>
-          <div style="text-align:right">Controls</div>
-        </div>
-      `;
+      chartEl.innerHTML = '<div class="chart-head"><div>Player</div><div>Progress to 200</div><div style="text-align:right">Score</div></div>';
+      editListEl.innerHTML = '';
 
       sorted.forEach((p, idx) => {
         const pct = Math.min(100, (p.score / TARGET) * 100);
         const isLeader = idx === 0;
         const isWinner = winners.includes(p.id);
+
         const row = document.createElement('div');
         row.className = `row ${isLeader ? 'leader' : ''} ${isWinner ? 'winner' : ''}`;
         row.innerHTML = `
           <div class="name">${p.name}${isWinner ? '<span class="crown">👑</span>' : ''}</div>
           <div class="bar-shell"><div class="bar" style="width:${pct}%"></div></div>
           <div class="score">${p.score}</div>
+        `;
+        chartEl.appendChild(row);
+
+        const edit = document.createElement('div');
+        edit.className = 'edit-row';
+        edit.innerHTML = `
+          <div class="name" style="font-weight:600">${p.name}</div>
           <div class="controls">
-            <button class="small" data-action="minus10">-10</button>
-            <button class="small" data-action="minus1">-1</button>
-            <button class="small" data-action="plus1">+1</button>
-            <button class="small" data-action="plus10">+10</button>
-            <input type="number" min="0" max="999" value="${p.score}" />
-            <button class="small" data-action="set">Set</button>
-            <button class="small" data-action="remove">Remove</button>
+            <button class="small" data-id="${p.id}" data-action="minus10">-10</button>
+            <button class="small" data-id="${p.id}" data-action="minus1">-1</button>
+            <button class="small" data-id="${p.id}" data-action="plus1">+1</button>
+            <button class="small" data-id="${p.id}" data-action="plus10">+10</button>
+            <input type="number" min="0" max="999" value="${p.score}" data-id="${p.id}" />
+            <button class="small" data-id="${p.id}" data-action="set">Set</button>
+            <button class="small" data-id="${p.id}" data-action="remove">Remove</button>
           </div>
         `;
-
-        row.addEventListener('click', (e) => {
-          const action = e.target?.dataset?.action;
-          if (!action) return;
-          const player = state.find(x => x.id === p.id);
-          const input = row.querySelector('input[type="number"]');
-          if (action === 'plus1') player.score += 1;
-          if (action === 'plus10') player.score += 10;
-          if (action === 'minus1') player.score = Math.max(0, player.score - 1);
-          if (action === 'minus10') player.score = Math.max(0, player.score - 10);
-          if (action === 'set') player.score = Math.max(0, Number(input.value || 0));
-          if (action === 'remove') state = state.filter(x => x.id !== p.id);
-          render(true);
-        });
-
-        chartEl.appendChild(row);
+        editListEl.appendChild(edit);
       });
 
       if (winners.length) celebrate();
-    };
+    }
+
+    editListEl.addEventListener('click', (e) => {
+      const id = e.target?.dataset?.id;
+      const action = e.target?.dataset?.action;
+      if (!id || !action) return;
+      const p = state.find(x => x.id === id);
+      if (!p) return;
+      if (action === 'plus1') p.score += 1;
+      if (action === 'plus10') p.score += 10;
+      if (action === 'minus1') p.score = Math.max(0, p.score - 1);
+      if (action === 'minus10') p.score = Math.max(0, p.score - 10);
+      if (action === 'remove') state = state.filter(x => x.id !== id);
+      if (action === 'set') {
+        const input = editListEl.querySelector(`input[data-id="${id}"]`);
+        p.score = Math.max(0, Number(input?.value || 0));
+      }
+      render(true);
+    });
 
     document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
       e.preventDefault();
