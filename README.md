@@ -12,5 +12,22 @@ Simple web scoreboard for Flip 7.
 ## Run locally
 Open `index.html` in your browser.
 
-## GitHub Pages
-Hosted from the `main` branch root.
+## Hosting
+
+Production: https://flip7.schmeling.family
+
+Cloudflare Pages project: `flip7-schmeling` (account: Max Schmeling).
+Fallback: https://flip7-schmeling.pages.dev
+
+Deploy the current checkout with `sh deploy.sh` after authenticating Wrangler
+(`npx wrangler@4.177.0 login`) or supplying `CLOUDFLARE_API_TOKEN` in the environment.
+The script uploads only `index.html`, not repository files or credentials.
+Deployments are manual; pushing to GitHub does not redeploy Cloudflare.
+
+Namecheap retains authoritative DNS for `schmeling.family`. The `flip7` CNAME
+points to `flip7-schmeling.pages.dev`; the custom domain must also be attached
+to the Pages project. Do not change apex, mail records, or nameservers.
+
+Scores are stored only in the current browser's localStorage. They do not sync
+between devices or migrate automatically from the former GitHub Pages origin:
+https://maxschmeling.github.io/flip7-scoring/

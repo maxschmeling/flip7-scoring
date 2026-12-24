@@ -1,0 +1,6 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flip7-schmeling",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-24"
+}
