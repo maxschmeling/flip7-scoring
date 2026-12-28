@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Flip 7 Scoreboard</title>
   <meta name="description" content="Keep game night moving. Track Flip 7 scores, save every round, and race to 200." />
   <link rel="canonical" href="https://flip7-schmeling.pages.dev/" />
@@ -22,86 +22,200 @@
   <meta name="twitter:image" content="https://flip7-schmeling.pages.dev/social-preview.png" />
   <meta name="twitter:image:alt" content="Flip 7 Scoreboard — track every round and race to 200." />
   <style>
-    :root { --bg:#0f1226; --text:#eef1ff; --muted:#aab2db; --accent:#6ea8fe; --lead:#59f29b; }
+    :root{color-scheme:dark;--bg:#0f1226;--ink:#eef1ff;--muted:#b5bde4;--edge:#343d70;--panel:#191f40;--mint:#59f29b;--accent:#a5b6ff}
     *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at 20% 10%,#202552,var(--bg));color:var(--text);padding:16px;touch-action:manipulation}
-    .wrap{max-width:960px;margin:0 auto}
-    .card{background:#151a38;border:1px solid #2a2f5c;border-radius:14px;padding:12px;margin-bottom:12px}
-    h1{margin:0 0 6px}.sub{color:var(--muted);margin:0 0 12px}
-
-    form.add{display:grid;grid-template-columns:2fr auto;gap:8px}
-    input,button{border-radius:10px;border:1px solid #323866;background:#101532;color:var(--text);padding:10px;font-size:16px;line-height:1.2}
-    button{cursor:pointer;background:linear-gradient(#2b3367,#222956)}
-    .toolbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-    .small{padding:6px 9px;font-size:.9rem}
-
-    .round-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .round-pill{font-weight:700;background:#101532;border:1px solid #323866;padding:8px 12px;border-radius:999px}
-    .round-history{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-    .round-history button[aria-current="step"]{outline:2px solid var(--accent);outline-offset:2px}
-    .round-history .saved{border-color:#36d982;color:var(--lead)}
-    .round-status{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+    body{margin:0;background:radial-gradient(ellipse at 75% 0%,#242e62,transparent 65%),var(--bg);min-height:100vh;color:var(--ink);font:500 16px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+    .wrap{max-width:1176px;margin:auto;padding:clamp(16px,3vw,36px);padding-bottom:max(28px,env(safe-area-inset-bottom))}
+    h1,h2,p{margin:0}
+    h1,h2{line-height:1.12;letter-spacing:-.045em;font-weight:800}
+    h1{font-size:clamp(23px,3vw,34px)}
+    h1 b{font-weight:950;font-style:italic}
+    h1 span,.leader .score{color:var(--mint)}
+    h2{font-size:clamp(23px,2.4vw,29px)}
+    header,.heading,.brand,.actions,.round-nav,.target,.row,.small,.label{display:flex;align-items:center;gap:10px}
+    header,.heading{justify-content:space-between}
+    header{margin-bottom:clamp(20px,3vw,32px)}
+    .brand svg{width:48px;height:48px}
+    svg{flex:none}
+    input,button{font:inherit;color:inherit;min-width:0;min-height:48px;border:1px solid #465185;border-radius:13px;padding:10px 16px}
+    button{background:#29325e;cursor:pointer;font-weight:700;transition:background .15s,transform .15s}
     button:disabled{opacity:.45;cursor:default}
-
-    .chart-head,.row{display:grid;grid-template-columns:110px minmax(0,1fr) 58px;gap:8px;align-items:center;padding:8px 4px}
-    .chart-head{color:var(--muted);font-size:.8rem}
-    .row{border-top:1px solid #252c5b;border-radius:8px}
-    .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .bar-shell{height:18px;border-radius:999px;background:#0c1029;border:1px solid #2c3364;overflow:hidden}
-    .bar{height:100%;width:0;transition:width .4s ease;background:linear-gradient(90deg,var(--accent),#91baff)}
-    .leader .bar{background:linear-gradient(90deg,#36d982,var(--lead))}
-    .score{text-align:right;font-weight:800}
-    .winner{box-shadow:inset 0 0 0 1px #3ad888;animation:pulse .9s ease-in-out infinite alternate}
-    @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.01)}}
-
-    .round-form{display:none;margin-top:10px;border-top:1px solid #252c5b;padding-top:10px}
+    button:active:not(:disabled){transform:scale(.98)}
+    input{width:100%;background:#101630}
+    input::placeholder{color:#a4aedb}
+    :focus-visible,input:focus{outline:3px solid var(--accent);outline-offset:3px}
+    .primary{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--mint);color:#0e2230;border-color:transparent;min-height:54px;font-size:18px;letter-spacing:-.02em}
+    #clearBtn{background:transparent;color:var(--muted);border-color:transparent;font-size:15px;padding:8px;gap:6px}
+    @media(hover:hover){
+      button:hover:not(:disabled){background:#39477e}
+      #clearBtn:hover{color:#ffb6bf}
+      .primary:hover:not(:disabled){background:#90ffc3}
+    }
+    .card{padding:clamp(18px,2.3vw,28px);background:var(--panel);border:1px solid var(--edge);border-radius:24px;box-shadow:0 12px 32px #070b201c}
+    .board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+    .standings,.rounds,.history{min-width:0}
+    .target{gap:6px;font-weight:700;color:var(--accent);font-size:15px}
+    .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+    .add button{display:flex;align-items:center;justify-content:center;gap:6px}
+    .row{padding:15px 0;gap:14px;border-top:1px solid #303960}
+    .row:first-child{border:0}
+    #chart{margin:10px 0 6px}
+    .rank{font-size:15px;font-weight:800;color:#cdd5ff;background:#29335f;border-radius:11px;min-width:36px;padding:7px 4px;text-align:center}
+    .leader .rank{background:#59f29b;color:#102239}
+    .progress{min-width:0;flex:1}
+    .name,.label{font-size:18px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+    .bar-shell{margin-top:7px;height:8px;border-radius:8px;background:#0e1430;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,#748eff,#a9baff);border-radius:inherit}
+    .leader .bar{background:linear-gradient(90deg,#27d891,var(--mint))}
+    .score{font-size:30px;line-height:1.1;font-weight:850;letter-spacing:-.04em;min-width:3ch;text-align:right}
+    .winner .name{color:var(--mint)}
+    .rounds{background:linear-gradient(145deg,#283467,#1c2348 82%);border-color:#445187}
+    .round-nav button{font-size:25px;line-height:1;width:48px;padding:0}
+    #roundStatus{color:#c9d2f5;margin-top:10px}
+    .art{display:block;width:min(100%,248px);height:auto;margin:16px auto 24px}
+    .rounds .primary{width:100%}
+    #cancelRound{flex:none}
+    .actions .primary{flex:1;padding-inline:8px}
+    .round-form,.rounds.editing .art,.rounds.editing #editRound{display:none}
     .round-form.show{display:block}
-    .score-grid{display:grid;grid-template-columns:1fr 110px;gap:8px}
-    .score-grid .label{align-self:center}
-
+    .score-grid{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:12px;margin:20px 0}
+    .score-grid input{font-size:24px;font-weight:750;text-align:center;min-height:54px;padding:6px;appearance:textfield}
+    input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}
+    .history{grid-column:1/-1}
+    .history h2{font-size:21px}
+    .round-history{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .round-history button{font-size:15px;padding:10px 14px;background:#111732;color:var(--muted)}
+    .round-history .saved{color:var(--mint);border-color:#327568}
+    .round-history [aria-current]{color:var(--ink);border-color:#a2b5ff;background:#36467c;box-shadow:0 0 0 1px #a2b5ff}
+    .welcome{display:none}
+    .empty .board{display:block;max-width:556px;margin:clamp(22px,7vh,80px) auto 0;text-align:center}
+    .empty .welcome{display:block}
+    .empty .standings{background:linear-gradient(150deg,#273366,#171e40);padding:clamp(20px,4vw,44px)}
+    .empty .standings .heading,.empty .rounds,.empty .history,.empty #chart,.empty #clearBtn{display:none}
+    .empty .art{width:min(100%,288px);margin:0 auto 22px}
+    .welcome h2{font-size:clamp(30px,4vw,40px)}
+    .welcome p{color:var(--muted);margin:12px auto 26px;max-width:32ch;font-size:18px}
+    .empty .add button{background:var(--mint);color:#102239;border-color:transparent}
     .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
     .piece{position:absolute;width:8px;height:14px;top:-20px;opacity:.9;animation:fall linear forwards}
     @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:1}}
-
-    @media (max-width:760px){form.add{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){.confetti{display:none}button{transition:none}}
+    @media(max-width:900px){
+      .board{gap:14px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+      .wrap{padding:18px}
+      .row{gap:10px}
+      .add button{padding:8px 12px}
+      .target{font-size:14px}
+    }
+    @media(max-width:719px){
+      .wrap{max-width:540px;padding:16px 12px 28px}
+      .board{grid-template-columns:minmax(0,1fr)}
+      .rounds{grid-row:1}
+      .brand{gap:6px}
+      .brand svg{width:36px;height:36px}
+      #clearBtn{font-size:14px;padding:6px}
+      .rounds .art{display:none}
+      #roundStatus{margin:6px 0 18px}
+      .card{border-radius:20px}
+      header{margin-bottom:14px}
+      .row{padding:12px 0}
+      .name,.label{font-size:17px}
+      .round-history button{font-size:14px;padding:9px}
+      .empty .add{grid-template-columns:1fr}
+      .empty .board{margin-top:4vh}
+    }
+    @media(max-width:375px){
+      .add button svg,#clearBtn svg{display:none}
+      .card{padding:15px}
+      .round-history button{flex-grow:1;justify-content:center}
+      .brand svg{width:30px}
+      h1{font-size:21px}
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Flip 7 Scoreboard</h1>
-  <p class="sub">Round-based scoring. Enter each round once, totals auto-update. First to <b>200</b> wins.</p>
-
-  <div class="card">
-    <form id="addPlayerForm" class="add">
-      <input id="playerName" placeholder="Player name" required maxlength="24" />
-      <button type="submit">Add Player</button>
-    </form>
-    <div class="toolbar">
-      <button id="clearBtn" class="small" type="button">Clear All</button>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="green" x2=".3" y2="1"><stop stop-color="#abffd1"/><stop offset="1" stop-color="#34e997"/></linearGradient>
+    <linearGradient id="blue" x2=".3" y2="1"><stop stop-color="#c2cdff"/><stop offset="1" stop-color="#728bff"/></linearGradient>
+    <path id="spark" d="M0-13Q2-2 11 0Q2 2 0 13Q-2 2-11 0Q-2-2 0-13"/>
+    <path id="seven" d="M0 0H30V8L16 39H4L20 9H0Z"/>
+    <symbol id="fan" viewBox="0 0 280 176">
+      <ellipse cx="140" cy="154" rx="87" ry="9" fill="#101636" opacity=".6"/>
+      <g stroke="#273064" stroke-width="2" fill="url(#blue)">
+        <rect x="96" y="15" width="88" height="132" rx="11" transform="rotate(-34 140 160)"/>
+        <rect x="96" y="15" width="88" height="132" rx="11" transform="rotate(-23 140 160)" fill="#6e87e1"/>
+        <rect x="96" y="15" width="88" height="132" rx="11" transform="rotate(-12 140 160)"/>
+        <rect x="96" y="15" width="88" height="132" rx="11" fill="#6e87e1"/>
+        <rect x="96" y="15" width="88" height="132" rx="11" transform="rotate(12 140 160)"/>
+        <rect x="96" y="15" width="88" height="132" rx="11" transform="rotate(23 140 160)" fill="#6e87e1"/>
+      </g>
+      <g transform="rotate(34 140 160)">
+        <rect x="96" y="15" width="88" height="132" rx="11" fill="url(#green)" stroke="#273064" stroke-width="2"/>
+        <rect x="101" y="20" width="78" height="122" rx="8" fill="none" stroke="#20745c"/>
+        <circle cx="140" cy="81" r="32" fill="#121938"/>
+        <use href="#seven" transform="translate(125 61)" fill="url(#green)"/>
+        <use href="#spark" transform="translate(112 33) scale(.6)" fill="#121938"/>
+        <use href="#spark" transform="translate(168 129) scale(.6)" fill="#121938"/>
+      </g>
+      <use href="#spark" x="31" y="37" fill="#9cb1ff"/>
+      <use href="#spark" x="243" y="26" fill="#59f29b"/>
+      <use href="#spark" transform="translate(260 43) scale(.58)" fill="#9cb1ff"/>
+      <use href="#spark" transform="translate(42 135) scale(.7)" fill="#59f29b"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="wrap empty" id="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="27" height="36" rx="5" fill="url(#blue)" transform="rotate(-14 18 26)"/><g transform="rotate(12 29 22)"><rect x="15" y="3" width="28" height="39" rx="5" fill="url(#green)" stroke="#151a38" stroke-width="2"/><use href="#seven" fill="#111936" transform="translate(21 12) scale(.53)"/></g></svg>
+      <h1><b>Flip <span>7</span></b> Scoreboard</h1>
     </div>
-  </div>
-
-  <div class="card">
-    <div class="round-nav">
-      <button id="prevRound" class="small" type="button">← Prev</button>
-      <div class="round-pill" id="roundLabel">Round 1</div>
-      <button id="nextRound" class="small" type="button">Next →</button>
-      <button id="editRound" class="small" type="button">Enter/Edit Round Scores</button>
-    </div>
-    <p id="roundStatus" class="round-status" role="status"></p>
-    <nav id="roundHistory" class="round-history" aria-label="Round history"></nav>
-
-    <form id="roundForm" class="round-form">
-      <div id="roundInputs" class="score-grid"></div>
-      <div class="toolbar">
-        <button class="small" type="submit">Save Round</button>
+    <button id="clearBtn" class="small" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>Clear All</button>
+  </header>
+  <main class="board">
+    <section class="card standings" aria-label="Standings and players">
+      <div class="welcome">
+        <svg class="art" viewBox="0 0 280 176" aria-hidden="true"><use href="#fan"/></svg>
+        <h2>Race to 200</h2>
+        <p>Add your players, then enter scores after each round.</p>
       </div>
-    </form>
-  </div>
-
-  <div class="card" id="chart"></div>
+      <div class="heading">
+        <h2>Standings</h2>
+        <span class="target"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>First to 200</span>
+      </div>
+      <div id="chart" role="list"></div>
+      <form id="addPlayerForm" class="add">
+        <input id="playerName" placeholder="Player name" aria-label="Player name" autocomplete="off" required maxlength="24" />
+        <button type="submit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 10h14M10 3v14"/></svg>Add Player</button>
+      </form>
+    </section>
+    <section class="card rounds" aria-labelledby="roundLabel">
+      <div class="heading">
+        <h2 id="roundLabel">Round 1</h2>
+        <div class="round-nav">
+          <button id="prevRound" aria-label="← Prev" type="button">←</button>
+          <button id="nextRound" aria-label="Next →" type="button">→</button>
+        </div>
+      </div>
+      <p id="roundStatus" role="status"></p>
+      <svg class="art" viewBox="0 0 280 176" aria-hidden="true"><use href="#fan"/></svg>
+      <button id="editRound" class="primary" type="button" aria-controls="roundForm">Enter Scores</button>
+      <form id="roundForm" class="round-form">
+        <div id="roundInputs" class="score-grid"></div>
+        <div class="actions">
+          <button id="cancelRound" type="button">Cancel</button>
+          <button class="primary" type="submit">Save Round</button>
+        </div>
+      </form>
+    </section>
+    <section class="card history">
+      <h2>Round history</h2>
+      <nav id="roundHistory" class="round-history" aria-label="Round history"></nav>
+    </section>
+  </main>
 </div>
-<div class="confetti" id="confetti"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script>
 const TARGET = 200;
@@ -143,11 +257,21 @@ function celebrate() {
   setTimeout(() => confettiEl.innerHTML = '', 4000);
 }
 
+const editBtn = document.getElementById('editRound');
+function setEditing(open) {
+  roundFormEl.classList.toggle('show', open);
+  roundFormEl.closest('.rounds').classList.toggle('editing', open);
+  if (open) roundInputsEl.querySelector('input')?.focus();
+  else editBtn.focus();
+}
+
 function renderRoundForm() {
+  const saved = isRoundSaved(state.currentRound);
+  editBtn.textContent = saved ? 'Edit Scores' : 'Enter Scores';
   roundLabelEl.textContent = `Round ${state.currentRound}`;
   document.getElementById('prevRound').disabled = state.currentRound === 1;
   document.getElementById('roundStatus').textContent =
-    `Round ${state.currentRound}: ${isRoundSaved(state.currentRound) ? 'Saved — edit scores below.' : 'Not scored yet.'}`;
+    saved ? 'Scores saved.' : 'Not scored yet.';
   const history = document.getElementById('roundHistory');
   history.replaceChildren();
   const rounds = [...new Set([state.currentRound, ...Object.keys(state.roundScores).map(Number)])].sort((a, b) => a - b);
@@ -160,7 +284,7 @@ function renderRoundForm() {
     button.addEventListener('click', () => {
       state.currentRound = round;
       render();
-      roundFormEl.classList.add('show');
+      setEditing(true);
     });
     history.appendChild(button);
   });
@@ -171,12 +295,14 @@ function renderRoundForm() {
   }
 
   roundInputsEl.innerHTML = '';
-  state.players.forEach(p => {
-    const label = document.createElement('div');
+  state.players.forEach((p, index) => {
+    const label = document.createElement('label');
     label.className = 'label';
     label.textContent = p.name;
 
     const input = document.createElement('input');
+    input.id = `points-${index}`;
+    label.htmlFor = input.id;
     input.type = 'number';
     input.min = '0';
     input.max = '999';
@@ -207,27 +333,30 @@ function renderChart() {
     .map(p => ({ ...p, total: totalMap[p.id] || 0 }))
     .sort((a, b) => (b.total - a.total) || a.name.localeCompare(b.name));
 
-  if (!sorted.length) {
-    chartEl.innerHTML = '<div style="color:#aab2db">No players yet. Add players above.</div>';
-    return;
-  }
+  chartEl.replaceChildren();
+  if (!sorted.length) return;
 
   const leaderScore = sorted[0]?.total ?? 0;
   const winners = sorted.filter(p => p.total >= TARGET && p.total === leaderScore).map(p => p.id);
 
-  chartEl.innerHTML = '<div class="chart-head"><div>Player</div><div>Total Progress</div><div style="text-align:right">Total</div></div>';
-
+  let rank = 1;
   sorted.forEach((p, idx) => {
+    if (idx && sorted[idx - 1].total !== p.total) rank = idx + 1;
     const pct = Math.min(100, (p.total / TARGET) * 100);
-    const isLeader = idx === 0;
+    const isLeader = leaderScore > 0 && p.total === leaderScore;
     const isWinner = winners.includes(p.id);
     const row = document.createElement('div');
     row.className = `row ${isLeader ? 'leader' : ''} ${isWinner ? 'winner' : ''}`;
+    row.setAttribute('role', 'listitem');
     row.innerHTML = `
-      <div class="name">${p.name}${isWinner ? ' 👑' : ''}</div>
-      <div class="bar-shell"><div class="bar" style="width:${pct}%"></div></div>
+      <span class="rank">${rank}</span>
+      <div class="progress">
+        <div class="name"></div>
+        <div class="bar-shell"><div class="bar" style="width:${pct}%"></div></div>
+      </div>
       <div class="score">${p.total}</div>
     `;
+    row.querySelector('.name').textContent = p.name + (isWinner ? ' 👑' : '');
     chartEl.appendChild(row);
   });
 
@@ -235,6 +364,7 @@ function renderChart() {
 }
 
 function render() {
+  document.getElementById('app').classList.toggle('empty', !state.players.length);
   save();
   renderRoundForm();
   renderChart();
@@ -251,6 +381,7 @@ document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
 
 document.getElementById('clearBtn').addEventListener('click', () => {
   if (!confirm('Clear all players and all rounds?')) return;
+  setEditing(false);
   state = { players: [], roundScores: {}, currentRound: 1 };
   render();
 });
@@ -265,8 +396,10 @@ document.getElementById('nextRound').addEventListener('click', () => {
   render();
 });
 
-document.getElementById('editRound').addEventListener('click', () => {
-  roundFormEl.classList.toggle('show');
+editBtn.addEventListener('click', () => setEditing(true));
+document.getElementById('cancelRound').addEventListener('click', () => {
+  renderRoundForm();
+  setEditing(false);
 });
 
 roundFormEl.addEventListener('submit', (e) => {
@@ -286,7 +419,7 @@ roundFormEl.addEventListener('submit', (e) => {
   document.getElementById('roundStatus').textContent = wasSaved
     ? `Round ${savedRound} updated.`
     : `Round ${savedRound} saved. Round ${state.currentRound} is ready to score.`;
-  roundFormEl.classList.remove('show');
+  setEditing(false);
 });
 
 render();
