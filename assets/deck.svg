@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="184" viewBox="0 0 600 184">
+  <style>
+    .card { transform-origin: 300px 370px; animation: deal .68s cubic-bezier(.2,.86,.32,1.15) both }
+    .left { --from: 27deg }
+    .right { --from: -27deg }
+    .middle { --from: 0deg }
+    .spark { transform-box:fill-box; transform-origin:center; animation: pop .4s .46s backwards, twinkle 4s 1.5s ease-in-out infinite }
+    .late { animation-delay: .59s, 2.4s }
+    @keyframes deal { from { transform: translateY(68px) rotate(var(--from)) } to { transform: none } }
+    @keyframes pop { from { transform:scale(0) rotate(-25deg) } }
+    @keyframes twinkle { 0%,28%,100% { transform:none } 14% { transform:scale(.65) rotate(12deg) } }
+    @media(prefers-reduced-motion:reduce) { .card, .spark { animation:none } }
+  </style>
+  <defs>
+    <path id="star" d="M0-15Q1.6-2 12 0 1.6 2 0 15-1.6 2-12 0-1.6-2 0-15"/>
+    <path id="two" d="M-28-16Q-26-38 0-38C27-38 37-16 18 4L3 18H28V37H-28V21L1-7C11-17-4-24-7-12Z"/>
+    <path id="four" d="M2-37H25V6H33V23H25V37H4V23H-31V5L-9-37ZM5-17-8 6H5Z" fill-rule="evenodd"/>
+    <path id="seven" d="M-34-45H34V-25L3 45H-28L4-22H-34Z"/>
+    <path id="nine" d="M-20 37-2 12C-19 15-30 3-30-11-30-47 30-48 30-11Q30-2 24 8L5 37ZM0-21C-13-21-13-2 0-2S13-21 0-21Z" fill-rule="evenodd"/>
+    <path id="eleven" d="M-38-26-19-37H-5V37H-25V-13L-38-7ZM2-26 21-37H35V37H15V-13L2-7Z"/>
+    <linearGradient id="iris" x2=".4" y2="1"><stop stop-color="#b695ff"/><stop offset="1" stop-color="#7444ce"/></linearGradient>
+    <linearGradient id="poppy" x2=".3" y2="1"><stop stop-color="#ff8463"/><stop offset="1" stop-color="#ed3d36"/></linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe076"/><stop offset="1" stop-color="#ffad17"/></linearGradient>
+    <linearGradient id="mint" x2=".2" y2="1"><stop stop-color="#52e5bc"/><stop offset="1" stop-color="#00937f"/></linearGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#61befc"/><stop offset="1" stop-color="#3965e5"/></linearGradient>
+    <path id="rays" d="M0 0-10-115H10ZM0 0 10 115H-10Z"/>
+    <g id="burst">
+      <use href="#rays"/><use href="#rays" transform="rotate(15)"/>
+      <use href="#rays" transform="rotate(30)"/><use href="#rays" transform="rotate(45)"/>
+      <use href="#rays" transform="rotate(60)"/><use href="#rays" transform="rotate(75)"/>
+    </g>
+    <clipPath id="trim"><rect x="-57" y="-86" width="114" height="172" rx="10"/></clipPath>
+    <g id="base">
+      <rect x="-62" y="-91" width="124" height="182" rx="15" fill="#fffaea"/>
+      <rect x="-57" y="-86" width="114" height="172" rx="10"/>
+      <g clip-path="url(#trim)" fill="#fffbdc" opacity=".16">
+        <use href="#burst"/><use href="#burst" transform="rotate(90)"/>
+      </g>
+      <rect x="-52" y="-81" width="104" height="162" rx="7" stroke="#fffce7" stroke-opacity=".6" stroke-width="1.5" fill="none"/>
+    </g>
+  </defs>
+  <g fill="#ffcf48">
+    <g transform="translate(48 55) scale(1.15)"><use class="spark" href="#star"/></g>
+    <g transform="translate(486 34) scale(.78)"><use class="spark" href="#star"/></g>
+    <g transform="translate(573 122) scale(1.18)"><use class="spark late" href="#star"/></g>
+    <g transform="translate(116 22) scale(.72)"><use class="spark late" href="#star"/></g>
+    <path d="M46 135q-19-5-26-4c-13 3 14 8 26 4M53 148q-22 5-25 12t25-12M531 58q23-18 19-21-5-5-19 21M543 68q25-4 26-9 1-6-26 9"/>
+  </g>
+  <g fill="#fff8d6">
+    <g transform="translate(22 88) scale(.52)"><use class="spark late" href="#star"/></g>
+    <g transform="translate(460 19) scale(.42)"><use class="spark" href="#star"/></g>
+    <circle cx="99" cy="52" r="3"/><circle cx="561" cy="161" r="3"/>
+  </g>
+  <g fill="#fffbea" style="filter:drop-shadow(0px 5px 7px #001f2366)">
+    <g class="card left">
+      <g transform="translate(139 151) rotate(-31)">
+        <use href="#base" fill="url(#iris)"/>
+        <use href="#two" transform="translate(-38 -63) scale(.25)"/>
+        <use href="#star" transform="translate(-38 -44) scale(.4)"/>
+        <use href="#two" transform="translate(-11 -1)" fill="#622fa4"/>
+        <use href="#two" transform="translate(-12 -6)"/>
+      </g>
+    </g>
+    <g class="card right">
+      <g transform="translate(461 151) rotate(31)">
+        <use href="#base" fill="url(#sky)"/>
+        <use href="#eleven" transform="translate(38 -63) scale(.25)"/>
+        <use href="#star" transform="translate(38 -44) scale(.4)"/>
+        <use href="#eleven" transform="translate(14 -1) scale(.86)" fill="#2755b9"/>
+        <use href="#eleven" transform="translate(13 -6) scale(.86)"/>
+      </g>
+    </g>
+    <g class="card left">
+      <g transform="translate(213 125) rotate(-15)" style="filter:drop-shadow(-4px 2px 3px #15133242)">
+        <use href="#base" fill="url(#poppy)"/>
+        <use href="#four" transform="translate(-38 -63) scale(.25)"/>
+        <use href="#star" transform="translate(-38 -44) scale(.4)"/>
+        <use href="#four" transform="translate(-9 3)" fill="#c82c28"/>
+        <use href="#four" transform="translate(-10 -3)"/>
+      </g>
+    </g>
+    <g class="card right">
+      <g transform="translate(387 125) rotate(15)" style="filter:drop-shadow(4px 2px 3px #15133242)">
+        <use href="#base" fill="url(#mint)"/>
+        <use href="#nine" transform="translate(38 -63) scale(.25)"/>
+        <use href="#star" transform="translate(38 -44) scale(.4)"/>
+        <use href="#nine" transform="translate(11 3)" fill="#00866a"/>
+        <use href="#nine" transform="translate(10 -3)"/>
+      </g>
+    </g>
+    <g class="card middle">
+      <g transform="translate(300 104)" fill="#133d38" style="filter:drop-shadow(0 2px 5px #07202766)">
+        <use href="#base" fill="url(#sun)"/>
+        <use href="#seven" transform="translate(-38 -63) scale(.235)"/>
+        <use href="#star" transform="translate(-40 -42) scale(.37)"/>
+        <use href="#star" transform="translate(33 -55) scale(.78)" fill="#fffcdc"/>
+        <use href="#star" transform="translate(-36 29) scale(.53)" fill="#fffcdc"/>
+        <use href="#seven" transform="translate(2 11) scale(.96)" fill="#e88c13" stroke="#e88c13" stroke-linejoin="round" stroke-width="7"/>
+        <use href="#seven" transform="translate(0 5) scale(.96)" stroke="#fffbdf" stroke-linejoin="round" stroke-width="8" paint-order="stroke"/>
+        <use href="#seven" transform="translate(0 5) scale(.96)"/>
+      </g>
+    </g>
+  </g>
+</svg>
