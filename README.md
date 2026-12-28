@@ -36,9 +36,14 @@ the round. **Cancel** discards that round's pending edits.
 [Production](https://flip7-schmeling.pages.dev) runs exclusively on Cloudflare Pages
 in the `flip7-schmeling` project under Max Schmeling. GitHub Pages is disabled.
 
-Use `main` as the production branch, `sh build.sh` as the build command and
-`dist` as the output directory. The build copies the static site and its local
-assets without installing dependencies. Keep the framework preset set to None.
+Push to `main` to publish. Cloudflare's GitHub integration runs `sh build.sh`
+and deploys `dist/` with the framework preset set to None. The build copies the
+static site and local assets without installing dependencies. Automatic preview
+deployments are off for other branches.
+
+Check the **Cloudflare Pages** status on the GitHub commit for the build result
+and a link to the deployment details. A failed build leaves the previous
+production release live.
 
 For a manual deployment, run `sh deploy.sh` after authenticating Wrangler
 with `npx wrangler@4.177.0 login` or supplying `CLOUDFLARE_API_TOKEN` in the environment.
@@ -49,8 +54,8 @@ The 1200×630 sharing image is `social-preview.png`. Its editable source,
 metadata use the live Pages origin while DNS for `flip7.schmeling.family` is pending.
 
 Namecheap retains authoritative DNS for `schmeling.family`. The `flip7` CNAME
-must point to `flip7-schmeling.pages.dev`; the custom domain must also be attached
-to the Pages project. Do not change apex, mail records, or nameservers.
+must point to `flip7-schmeling.pages.dev` and the custom domain must also be
+attached to the Pages project. Do not change apex, mail records, or nameservers.
 
 Scores and saved players are stored only in the current browser's localStorage. They do not sync
 between devices or migrate automatically from the
