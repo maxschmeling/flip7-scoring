@@ -8,6 +8,9 @@ Simple web scoreboard for Flip 7.
 - Leader highlighting
 - Winner animation (crown + confetti)
 - LocalStorage persistence
+- Zero scores clear on focus and return if left blank
+- Saving a new round advances to the next unscored round; editing stays put
+- Round history marks saved rounds (including all-zero rounds) and opens them for editing
 
 ## Run locally
 Open `index.html` in your browser.

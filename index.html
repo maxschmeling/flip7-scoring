@@ -20,6 +20,11 @@
 
     .round-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .round-pill{font-weight:700;background:#101532;border:1px solid #323866;padding:8px 12px;border-radius:999px}
+    .round-history{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .round-history button[aria-current="step"]{outline:2px solid var(--accent);outline-offset:2px}
+    .round-history .saved{border-color:#36d982;color:var(--lead)}
+    .round-status{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+    button:disabled{opacity:.45;cursor:default}
 
     .chart-head,.row{display:grid;grid-template-columns:110px minmax(0,1fr) 58px;gap:8px;align-items:center;padding:8px 4px}
     .chart-head{color:var(--muted);font-size:.8rem}
@@ -66,6 +71,8 @@
       <button id="nextRound" class="small" type="button">Next →</button>
       <button id="editRound" class="small" type="button">Enter/Edit Round Scores</button>
     </div>
+    <p id="roundStatus" class="round-status" role="status"></p>
+    <nav id="roundHistory" class="round-history" aria-label="Round history"></nav>
 
     <form id="roundForm" class="round-form">
       <div id="roundInputs" class="score-grid"></div>
@@ -121,6 +128,25 @@ function celebrate() {
 
 function renderRoundForm() {
   roundLabelEl.textContent = `Round ${state.currentRound}`;
+  document.getElementById('prevRound').disabled = state.currentRound === 1;
+  document.getElementById('roundStatus').textContent =
+    `Round ${state.currentRound}: ${isRoundSaved(state.currentRound) ? 'Saved — edit scores below.' : 'Not scored yet.'}`;
+  const history = document.getElementById('roundHistory');
+  history.replaceChildren();
+  const rounds = [...new Set([state.currentRound, ...Object.keys(state.roundScores).map(Number)])].sort((a, b) => a - b);
+  rounds.forEach(round => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `small ${isRoundSaved(round) ? 'saved' : ''}`;
+    button.textContent = `Round ${round} · ${isRoundSaved(round) ? 'Saved ✓' : 'Not scored'}`;
+    if (round === state.currentRound) button.setAttribute('aria-current', 'step');
+    button.addEventListener('click', () => {
+      state.currentRound = round;
+      render();
+      roundFormEl.classList.add('show');
+    });
+    history.appendChild(button);
+  });
   const roundData = state.roundScores[state.currentRound] || {};
   if (!state.players.length) {
     roundInputsEl.innerHTML = '<div style="color:#aab2db">Add players first.</div>';
@@ -138,12 +164,24 @@ function renderRoundForm() {
     input.min = '0';
     input.max = '999';
     input.step = '1';
+    input.inputMode = 'numeric';
+    input.setAttribute('aria-label', `${p.name}, round ${state.currentRound} score`);
     input.value = roundData[p.id] ?? 0;
     input.dataset.playerId = p.id;
+    input.addEventListener('focus', () => {
+      if (input.value === '0') input.value = '';
+    });
+    input.addEventListener('blur', () => {
+      if (input.value === '') input.value = '0';
+    });
 
     roundInputsEl.appendChild(label);
     roundInputsEl.appendChild(input);
   });
+}
+
+function isRoundSaved(round) {
+  return Object.prototype.hasOwnProperty.call(state.roundScores, round);
 }
 
 function renderChart() {
@@ -216,12 +254,21 @@ document.getElementById('editRound').addEventListener('click', () => {
 
 roundFormEl.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (!state.players.length) return;
+  const savedRound = state.currentRound;
+  const wasSaved = isRoundSaved(savedRound);
   const row = {};
   roundInputsEl.querySelectorAll('input[data-player-id]').forEach(input => {
     row[input.dataset.playerId] = Math.max(0, Number(input.value || 0));
   });
   state.roundScores[state.currentRound] = row;
+  if (!wasSaved) {
+    do { state.currentRound += 1; } while (isRoundSaved(state.currentRound));
+  }
   render();
+  document.getElementById('roundStatus').textContent = wasSaved
+    ? `Round ${savedRound} updated.`
+    : `Round ${savedRound} saved. Round ${state.currentRound} is ready to score.`;
   roundFormEl.classList.remove('show');
 });
 
