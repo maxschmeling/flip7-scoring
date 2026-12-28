@@ -33,20 +33,20 @@ the round. **Cancel** discards that round's pending edits.
 
 ## Hosting
 
-Production: https://flip7-schmeling.pages.dev
+[Production](https://flip7-schmeling.pages.dev) runs exclusively on Cloudflare Pages
+in the `flip7-schmeling` project under Max Schmeling. GitHub Pages is disabled.
 
-Cloudflare Pages project: `flip7-schmeling` (account: Max Schmeling).
-Custom domain (DNS setup pending): https://flip7.schmeling.family
+Use `main` as the production branch, `sh build.sh` as the build command and
+`dist` as the output directory. The build copies the static site and its local
+assets without installing dependencies. Keep the framework preset set to None.
 
-Deploy the current checkout with `sh deploy.sh` after authenticating Wrangler
-(`npx wrangler@4.177.0 login`) or supplying `CLOUDFLARE_API_TOKEN` in the environment.
-The script copies the page, stylesheet, scripts, local assets and sharing image
-to `dist/` and uploads that directory.
-Deployments are manual; pushing to GitHub does not redeploy Cloudflare.
+For a manual deployment, run `sh deploy.sh` after authenticating Wrangler
+with `npx wrangler@4.177.0 login` or supplying `CLOUDFLARE_API_TOKEN` in the environment.
+The script runs the same build and uploads `dist/` to Cloudflare.
 
-The 1200×630 sharing image is `social-preview.png` (editable source:
-`social-preview.svg`, which uses the local font and card back). Open Graph and Twitter metadata use the live Pages origin
-so previews work while the custom domain's DNS is unresolved.
+The 1200×630 sharing image is `social-preview.png`. Its editable source,
+`social-preview.svg`, uses the local font and card back. Open Graph and Twitter
+metadata use the live Pages origin while DNS for `flip7.schmeling.family` is pending.
 
 Namecheap retains authoritative DNS for `schmeling.family`. The `flip7` CNAME
 must point to `flip7-schmeling.pages.dev`; the custom domain must also be attached
