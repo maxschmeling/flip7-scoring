@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<title>Flip 7 Scoreboard</title>
+<desc>Seven numbered cards fan out beside the words Flip 7 Scoreboard. Track every round.</desc>
+<defs>
+  <radialGradient id="table" cx=".75" cy=".43" r=".75">
+    <stop stop-color="#364b96"/><stop offset=".54" stop-color="#1d2451"/><stop offset="1" stop-color="#0f1226"/>
+  </radialGradient>
+  <linearGradient id="mint" x2=".22" y2="1"><stop stop-color="#a1ffce"/><stop offset=".57" stop-color="#59f29b"/><stop offset="1" stop-color="#27d891"/></linearGradient>
+  <linearGradient id="blue" x2=".32" y2="1"><stop stop-color="#c2cbff"/><stop offset="1" stop-color="#6176e9"/></linearGradient>
+  <linearGradient id="indigo" x2=".4" y2="1"><stop stop-color="#687cde"/><stop offset="1" stop-color="#26347a"/></linearGradient>
+  <filter id="depth" x="-60%" y="-50%" width="220%" height="220%"><feDropShadow dx="-4" dy="10" stdDeviation="9" flood-color="#060923" flood-opacity=".54"/></filter>
+  <path id="spark" d="M0-24Q3-3 20 0Q3 3 0 24Q-3 3-20 0Q-3-3 0-24"/>
+  <path id="seven" d="M0 0H114V30L59 150H15L74 35H0Z"/>
+</defs>
+<rect width="1200" height="630" fill="url(#table)"/>
+<g stroke="#8497ff" fill="none" opacity=".15"><circle cx="875" cy="321" r="302"/><circle cx="875" cy="321" r="315"/><circle cx="875" cy="321" r="380" stroke-dasharray="2 10" stroke-width="3"/></g>
+<g fill="#eef1ff" transform="translate(80 154) skewX(-7)">
+  <path d="M0 0H111V34H42V63H100V96H42V150H0Z M121 0H160V150H121Z M174 44H213V150H174Z"/>
+  <circle cx="193.5" cy="16" r="20" fill="#59f29b"/>
+  <path fill-rule="evenodd" d="M227 44H265V57Q275 41 298 41C359 41 359 153 298 153Q276 153 266 139V187H227ZM265 97C265 131 305 131 305 97C305 63 265 63 265 97Z"/>
+  <use href="#seven" x="382" fill="url(#mint)"/>
+</g>
+<g font-family="Inter,system-ui,sans-serif">
+<text x="66" y="424" font-size="86" font-weight="850" letter-spacing="-1" fill="#eef1ff">Scoreboard</text>
+<text x="71" y="490" font-size="33" font-weight="550" letter-spacing="-.8" fill="#b8c5f6">Track every round.</text>
+<g transform="rotate(-30 859 520) translate(762 135)" filter="url(#depth)">
+  <rect y="6" width="194" height="296" rx="21" fill="#353f86"/>
+  <rect width="194" height="296" rx="21" fill="url(#indigo)" stroke="#eef1ff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="9" y="9" width="176" height="278" rx="14" fill="none" stroke="#eef1ff" stroke-opacity=".45" stroke-width="2"/>
+  <g font-size="37" font-weight="900" text-anchor="middle" fill="#eef1ff">
+    <text x="32" y="50">2</text><text x="32" y="50" transform="rotate(180 97 148)">2</text>
+    <use href="#spark" transform="translate(32 68) scale(.43)"/>
+    <use href="#spark" transform="translate(162 228) scale(.43)"/>
+  </g>
+</g>
+<g transform="rotate(-20 859 520) translate(762 135)" filter="url(#depth)">
+  <rect y="6" width="194" height="296" rx="21" fill="#353f86"/>
+  <rect width="194" height="296" rx="21" fill="url(#blue)" stroke="#eef1ff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="9" y="9" width="176" height="278" rx="14" fill="none" stroke="#0f1739" stroke-opacity=".45" stroke-width="2"/>
+  <g font-size="37" font-weight="900" text-anchor="middle" fill="#0f1739">
+    <text x="32" y="50">9</text><text x="32" y="50" transform="rotate(180 97 148)">9</text>
+    <use href="#spark" transform="translate(32 68) scale(.43)"/>
+    <use href="#spark" transform="translate(162 228) scale(.43)"/>
+  </g>
+</g>
+<g transform="rotate(-10 859 520) translate(762 135)" filter="url(#depth)">
+  <rect y="6" width="194" height="296" rx="21" fill="#353f86"/>
+  <rect width="194" height="296" rx="21" fill="url(#indigo)" stroke="#eef1ff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="9" y="9" width="176" height="278" rx="14" fill="none" stroke="#eef1ff" stroke-opacity=".45" stroke-width="2"/>
+  <g font-size="37" font-weight="900" text-anchor="middle" fill="#eef1ff">
+    <text x="32" y="50">4</text><text x="32" y="50" transform="rotate(180 97 148)">4</text>
+    <use href="#spark" transform="translate(32 68) scale(.43)"/>
+    <use href="#spark" transform="translate(162 228) scale(.43)"/>
+  </g>
+</g>
+<g transform="rotate(0 859 520) translate(762 135)" filter="url(#depth)">
+  <rect y="6" width="194" height="296" rx="21" fill="#353f86"/>
+  <rect width="194" height="296" rx="21" fill="url(#blue)" stroke="#eef1ff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="9" y="9" width="176" height="278" rx="14" fill="none" stroke="#0f1739" stroke-opacity=".45" stroke-width="2"/>
+  <g font-size="37" font-weight="900" text-anchor="middle" fill="#0f1739">
+    <text x="32" y="50">8</text><text x="32" y="50" transform="rotate(180 97 148)">8</text>
+    <use href="#spark" transform="translate(32 68) scale(.43)"/>
+    <use href="#spark" transform="translate(162 228) scale(.43)"/>
+  </g>
+</g>
+<g transform="rotate(10 859 520) translate(762 135)" filter="url(#depth)">
+  <rect y="6" width="194" height="296" rx="21" fill="#353f86"/>
+  <rect width="194" height="296" rx="21" fill="url(#indigo)" stroke="#eef1ff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="9" y="9" width="176" height="278" rx="14" fill="none" stroke="#eef1ff" stroke-opacity=".45" stroke-width="2"/>
+  <g font-size="37" font-weight="900" text-anchor="middle" fill="#eef1ff">
+    <text x="32" y="50">3</text><text x="32" y="50" transform="rotate(180 97 148)">3</text>
+    <use href="#spark" transform="translate(32 68) scale(.43)"/>
+    <use href="#spark" transform="translate(162 228) scale(.43)"/>
+  </g>
+</g>
+<g transform="rotate(20 859 520) translate(762 135)" filter="url(#depth)">
+  <rect y="6" width="194" height="296" rx="21" fill="#353f86"/>
+  <rect width="194" height="296" rx="21" fill="url(#blue)" stroke="#eef1ff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="9" y="9" width="176" height="278" rx="14" fill="none" stroke="#0f1739" stroke-opacity=".45" stroke-width="2"/>
+  <g font-size="37" font-weight="900" text-anchor="middle" fill="#0f1739">
+    <text x="32" y="50">6</text><text x="32" y="50" transform="rotate(180 97 148)">6</text>
+    <use href="#spark" transform="translate(32 68) scale(.43)"/>
+    <use href="#spark" transform="translate(162 228) scale(.43)"/>
+  </g>
+</g>
+<g transform="rotate(30 859 520) translate(762 135)" filter="url(#depth)">
+  <rect y="6" width="194" height="296" rx="21" fill="#229b78"/>
+  <rect width="194" height="296" rx="21" fill="url(#mint)" stroke="#eef1ff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="9" y="9" width="176" height="278" rx="14" fill="none" stroke="#0f1739" stroke-opacity=".45" stroke-width="2"/>
+  <g font-size="37" font-weight="900" text-anchor="middle" fill="#0f1739">
+    <text x="32" y="50">7</text><text x="32" y="50" transform="rotate(180 97 148)">7</text>
+    <use href="#spark" transform="translate(32 68) scale(.43)"/>
+    <use href="#spark" transform="translate(162 228) scale(.43)"/>
+  </g>
+  <circle cx="97" cy="148" r="76" fill="#0f1739"/>
+  <use href="#seven" fill="url(#mint)" transform="rotate(-12 97 148) translate(58 94) scale(.72)"/>
+</g>
+</g>
+<g fill="#8babff">
+  <use href="#spark" transform="translate(622 154) scale(.9)"/>
+  <use href="#spark" transform="translate(720 514) scale(.6)"/>
+  <use href="#spark" transform="translate(1048 122) scale(.55)"/>
+</g>
+<g fill="#59f29b">
+  <use href="#spark" transform="translate(1009 101) scale(1.1)"/>
+  <use href="#spark" transform="translate(678 487)"/>
+</g>
+</svg>

@@ -24,8 +24,12 @@ Fallback: https://flip7-schmeling.pages.dev
 
 Deploy the current checkout with `sh deploy.sh` after authenticating Wrangler
 (`npx wrangler@4.177.0 login`) or supplying `CLOUDFLARE_API_TOKEN` in the environment.
-The script uploads only `index.html`, not repository files or credentials.
+The script uploads only `index.html` and `social-preview.png`, not repository files or credentials.
 Deployments are manual; pushing to GitHub does not redeploy Cloudflare.
+
+The 1200×630 sharing image is `social-preview.png` (editable source:
+`social-preview.svg`). Open Graph and Twitter metadata use the live Pages origin
+so previews work while the custom domain's DNS is unresolved.
 
 Namecheap retains authoritative DNS for `schmeling.family`. The `flip7` CNAME
 points to `flip7-schmeling.pages.dev`; the custom domain must also be attached
