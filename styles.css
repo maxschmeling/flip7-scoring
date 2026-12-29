@@ -573,6 +573,23 @@ dialog strong { color: var(--ink); font-weight: 700; }
   #playerList { gap: 8px; }
   #addPlayer { margin-top: 10px; min-height: 48px; }
 }
+@media (display-mode: standalone) {
+  /* On iOS the status bar blur can extend below the safe area. */
+  header { padding-top: calc(env(safe-area-inset-top, 0px) + 28px); }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+  /* iOS can draw scrolling content behind the clock even when the status
+     bar sits above the viewport. Cover both that space and any top inset. */
+  header::before {
+    content: "";
+    position: fixed;
+    inset: -100px 0 auto;
+    height: calc(100px + env(safe-area-inset-top, 0px));
+    background: #073e36;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .confetti { display: none; }
