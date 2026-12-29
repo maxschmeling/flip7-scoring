@@ -492,7 +492,7 @@ dialog strong { color: var(--ink); font-weight: 700; }
   .standing, .entry { gap: 8px; min-height: 76px; }
   .standing .avatar, .entry .avatar { height: 36px; width: 36px; }
   .standing .name, .entry label { font-size: 17px; }
-  .stepper input { width: 48px; font-size: 20px; }
+  .stepper input { width: 54px; font-size: 20px; }
   #editPlayers, #saveRound { min-height: 54px; font-size: 18px; }
   .history h2 { font-size: 20px; }
 }

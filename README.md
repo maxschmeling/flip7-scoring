@@ -13,8 +13,9 @@ No build or account is required.
 1. Choose the lineup. Tap an avatar to change it, type a name or keep the default,
    then select **Start game**. Use **Edit players** to rename players or add someone
    mid-game. Players with recorded scores stay on the board.
-2. Enter each round's points. Tap a score to replace it, use the + and − buttons for
-   corrections, or press Enter to move to the next field. Blank scores count as zero.
+2. Enter each round's points. Tap a score to replace it or use the + and − buttons
+   to adjust it. For **Flip 7 With a Vengeance**, type a negative score or tap −
+   to go below zero. Press Enter to move to the next field. Blank scores count as zero.
 3. **Save round** updates the standings and moves to the next unscored round.
    Check marks in **Round history** include all-zero rounds. Select a saved round
    to make a correction. Saving an edit keeps that round open.

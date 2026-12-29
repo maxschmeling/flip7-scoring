@@ -305,16 +305,17 @@ function renderChart(animate = false) {
   chart.replaceChildren();
   const first = players[0];
   const tied = first.total === players[1]?.total;
+  const showRanks = players.some(player => player.total !== 0);
   let rank = 1;
   players.forEach((player, i) => {
     if (i && players[i - 1].total !== player.total) rank = i + 1;
-    const leader = rank === 1 && first.total > 0;
+    const leader = showRanks && rank === 1;
     const row = document.createElement('div');
     row.className = leader ? 'standing leader' : 'standing';
     row.dataset.id = player.id;
     row.setAttribute('role', 'listitem');
     row.innerHTML = `
-      <span class="rank" role="img" aria-label="Rank ${rank}">${leader ? icon('crown') : first.total ? rank : '–'}</span>
+      <span class="rank" role="img" aria-label="Rank ${rank}">${leader ? icon('crown') : showRanks ? rank : '–'}</span>
       ${avatar(player.avatar)}
       <div class="progress">
         <div class="name"></div>
@@ -322,7 +323,7 @@ function renderChart(animate = false) {
       </div>
       <span class="score">${player.total}</span>`;
     row.querySelector('.name').textContent = player.name;
-    row.querySelector('.bar').style.width = Math.min(100, player.total / target * 100) + '%';
+    row.querySelector('.bar').style.width = Math.max(0, Math.min(100, player.total / target * 100)) + '%';
     chart.appendChild(row);
   });
 
@@ -373,7 +374,7 @@ function renderRound() {
       <label for="points-${index}"></label>
       <div class="stepper">
         <button type="button">${icon('minus')}</button>
-        <input type="number" id="points-${index}" min="0" max="999" step="1" inputmode="numeric">
+        <input type="number" id="points-${index}" min="-999" max="999" step="1" inputmode="numeric">
         <button type="button">${icon('plus')}</button>
       </div>`;
     row.querySelector('label').textContent = player.name;
@@ -386,8 +387,8 @@ function renderRound() {
     input.enterKeyHint = index === state.players.length - 1 ? 'done' : 'next';
     input.value = scores[player.id] ?? 0;
     function updateLimits() {
-      minus.disabled = Number(input.value) <= 0;
-      plus.disabled = Number(input.value) >= 999;
+      minus.disabled = input.valueAsNumber <= Number(input.min);
+      plus.disabled = input.valueAsNumber >= Number(input.max);
     }
     updateLimits();
     function change() {
