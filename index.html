@@ -116,44 +116,45 @@
         <div><h2 id="resultTitle"></h2><p id="resultDetails"></p></div>
         <button type="button" id="playAgain" class="primary">Play again<svg class="icon" aria-hidden="true"><use href="#restart"/></svg></button>
       </div>
-      <section class="panel standings" aria-label="Standings">
+      <form class="panel standings" id="roundForm" aria-labelledby="boardTitle" autocomplete="off">
         <div class="heading">
-          <h2><svg class="cup" aria-hidden="true"><use href="#cup"/></svg>Standings</h2>
+          <h2 id="boardTitle" tabindex="-1">
+            <svg class="cup" aria-hidden="true"><use href="#cup"/></svg>
+            <img src="assets/mark.svg" width="36" height="35" alt="" hidden>
+            <span id="roundLabel" aria-live="polite">Standings</span>
+          </h2>
           <span class="target">Goal 200</span>
-        </div>
-        <div id="chart" role="list"></div>
-        <button type="button" id="editPlayers" class="secondary">
-          <svg class="icon" aria-hidden="true"><use href="#people"/></svg>Edit players
-        </button>
-      </section>
-      <section class="panel rounds" aria-labelledby="roundLabel">
-        <div class="heading">
-          <h2><img src="assets/mark.svg" width="36" height="35" alt=""><span id="roundLabel" aria-live="polite"></span></h2>
-          <div class="round-nav">
+          <div class="round-nav" hidden>
             <button id="prevRound" aria-label="Previous round" type="button"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></button>
             <button id="nextRound" aria-label="Next round" type="button"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></button>
           </div>
         </div>
-        <form id="roundForm" autocomplete="off">
-          <div id="roundInputs"></div>
-          <div class="actions">
-            <button class="plain" id="cancelRound" type="button" hidden>Cancel</button>
-            <button class="primary" id="saveRound" type="submit">
-              <svg class="icon" aria-hidden="true"><use href="#check"/></svg><span>Save round</span>
-            </button>
-          </div>
-        </form>
-      </section>
-      <section class="panel history" aria-label="Round history">
+        <div id="chart" role="list"></div>
+        <div class="actions">
+          <button class="primary" id="addScores" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#plus"/></svg><span></span>
+          </button>
+          <button class="plain" id="cancelRound" type="button" hidden>Cancel</button>
+          <button class="primary" id="saveRound" type="submit" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#check"/></svg><span>Save round</span>
+          </button>
+        </div>
+      </form>
+      <section class="panel history" aria-label="Round history" hidden>
         <div class="heading">
           <h2><svg class="icon" aria-hidden="true"><use href="#history"/></svg>Round history</h2>
           <button id="currentRound" type="button" hidden>Current round<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
         <nav id="roundHistory" aria-label="Round history"></nav>
       </section>
-      <button id="newGame" class="glass" type="button">
-        <svg class="icon" aria-hidden="true"><use href="#restart"/></svg>New game
-      </button>
+      <div class="game-tools">
+        <button id="editPlayers" class="glass" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#people"/></svg>Edit players
+        </button>
+        <button id="newGame" class="glass" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#restart"/></svg>New game
+        </button>
+      </div>
     </div>
   </main>
 
@@ -166,7 +167,7 @@
       <li><strong>Add the plus cards.</strong> Then add 15 more points if you collected seven different numbers.</li>
     </ol>
     <p>In <strong>Flip 7 With a Vengeance</strong>, scores can go below zero. Type a negative score or tap <strong>−</strong> to subtract one point at a time.</p>
-    <p>Enter each player’s points and save the round. Tap any round in the history to correct a score.</p>
+    <p>Tap <strong>Add scores</strong> below the standings, enter each player’s points and save the round. Tap a round in the history to correct a score.</p>
     <p>When someone reaches <strong>200 points</strong>, the highest total wins. If the leaders tie, play another round.</p>
     <a href="https://theop.games/pages/flip-7-faqs" target="_blank" rel="noopener noreferrer">Official Flip 7 FAQ <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
   </dialog>

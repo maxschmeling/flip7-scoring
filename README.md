@@ -1,7 +1,7 @@
 # Flip 7 Scoreboard
 
-A touch-friendly scorekeeper for game night. The scoreboard shows standings beside
-score entry on tablets and larger screens. On phones, score entry comes first.
+A touch-friendly scorekeeper for game night. The scoreboard shows players in
+rank order and their progress toward 200 points.
 
 ## Add to an iPhone Home Screen
 
@@ -21,12 +21,13 @@ No build or account is required.
 1. Choose the lineup. Tap an avatar to change it, type a name or keep the default,
    then select **Start game**. Use **Edit players** to rename players or add someone
    mid-game. Players with recorded scores stay on the board.
-2. Enter each round's points. Tap a score to replace it or use the + and − buttons
-   to adjust it. For **Flip 7 With a Vengeance**, type a negative score or tap −
-   to go below zero. Press Enter to move to the next field. Blank scores count as zero.
-3. **Save round** updates the standings and moves to the next unscored round.
-   Check marks in **Round history** include all-zero rounds. Select a saved round
-   to make a correction. Saving an edit keeps that round open.
+2. Tap **Add scores** below the standings. Each row shows the player's saved total
+   and a field for the round. Type a score or use the + and − buttons to adjust it.
+   For **Flip 7 With a Vengeance**, type a negative score or tap − to go below zero.
+   Press Enter to move to the next field. Blank scores count as zero.
+3. **Save round** returns to the updated standings. **Round history** lists saved
+   rounds, including all-zero rounds. Tap a round to correct a score, then tap
+   **Save changes** to update the standings.
 4. The highest total wins once someone reaches 200. If the leaders tie, play another
    round. **Play again** lets you keep the lineup or start over with new players.
 
@@ -38,7 +39,8 @@ the name. This leaves the lineup and scores intact.
 The book button opens the scoring guide. Sound effects are off by default.
 Card and score animations respect the device's reduced-motion setting.
 Unfinished rounds are saved locally and only count toward standings after you save
-the round. **Cancel** discards that round's pending edits.
+the round. After a reload, tap **Resume round** or select a draft in **Round history**.
+**Cancel** discards the open round's pending edits and returns to the standings.
 
 ## Hosting
 

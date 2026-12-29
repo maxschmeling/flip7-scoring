@@ -27,13 +27,12 @@ function store(key, value) {
 }
 
 function newGame(players = []) {
-  return { players, roundScores: {}, currentRound: 1 };
+  return { players, roundScores: {} };
 }
 
 const state = load(stateKey) || newGame();
 state.players ??= [];
 state.roundScores ??= {};
-state.currentRound = Math.max(1, Number(state.currentRound) || 1);
 state.players.forEach((player, index) => player.avatar ??= index % avatars.length);
 const save = () => store(stateKey, state);
 
@@ -270,22 +269,40 @@ $('#playersForm').onsubmit = event => {
 $('#editPlayers').onclick = showSetup;
 $('#cancelSetup').onclick = () => showGame();
 
-// Saved scores drive the standings. Drafts can survive navigation and reloads
-// without changing a total or marking an all-zero round as complete.
+// Only saved scores count. Keep drafts across reloads, but reopen on standings.
 const isSaved = round => Object.hasOwn(state.roundScores, round);
 const nextOpen = () => Math.max(0, ...Object.keys(state.roundScores)) + 1;
-const roundInputs = $('#roundInputs');
 const chart = $('#chart');
+let editingRound = null;
 
 function showGame() {
   $('#setup').hidden = true;
   $('#game').hidden = false;
-  renderChart();
-  renderRound();
+  renderBoard();
   window.scrollTo(0, 0);
 }
 
-function renderChart(animate = false) {
+function renderControls(won) {
+  const editing = editingRound !== null;
+  const next = nextOpen();
+  const draft = state.drafts?.[next];
+  $('#roundForm').classList.toggle('editing', editing);
+  $('#boardTitle .cup').toggleAttribute('hidden', editing);
+  $('#boardTitle img').hidden = !editing;
+  $('#roundLabel').textContent = editing ? `Round ${editingRound}` : 'Standings';
+  $('.target').hidden = editing;
+  $('.round-nav').hidden = !editing;
+  $('#prevRound').disabled = editingRound === 1;
+  $('#roundForm .actions').hidden = won && !editing && !draft;
+  $('#addScores').hidden = editing;
+  $('#cancelRound').hidden = !editing;
+  $('#saveRound').hidden = !editing;
+  $('#saveRound span').textContent = isSaved(editingRound) ? 'Save changes' : 'Save round';
+  $('#addScores span').textContent = draft ? `Resume round ${next}` : `Add scores for round ${next}`;
+  $('#newGame').hidden = won;
+}
+
+function renderBoard(animate = false) {
   const players = state.players.map(player => ({
     ...player,
     total: Object.values(state.roundScores).reduce((sum, scores) => sum + Number(scores[player.id] || 0), 0),
@@ -295,16 +312,19 @@ function renderChart(animate = false) {
   if (animate && !reducedMotion.matches) {
     for (const row of chart.children) {
       oldRows.set(row.dataset.id, {
-        top: row.getBoundingClientRect().top,
+        top: row.offsetTop,
         total: Number(row.querySelector('.score').textContent),
         width: row.querySelector('.bar').style.width,
       });
     }
   }
 
-  chart.replaceChildren();
   const first = players[0];
   const tied = first.total === players[1]?.total;
+  const won = first.total >= target && !tied;
+  renderControls(won);
+  chart.replaceChildren();
+  const scores = state.drafts?.[editingRound] || state.roundScores[editingRound] || {};
   const showRanks = players.some(player => player.total !== 0);
   let rank = 1;
   players.forEach((player, i) => {
@@ -317,20 +337,16 @@ function renderChart(animate = false) {
     row.innerHTML = `
       <span class="rank" role="img" aria-label="Rank ${rank}">${leader ? icon('crown') : showRanks ? rank : '–'}</span>
       ${avatar(player.avatar)}
-      <div class="progress">
-        <div class="name"></div>
-        <div class="bar-shell"><div class="bar"></div></div>
-      </div>
+      ${editingRound ? `<label class="name" for="points-${i}"></label>` : '<span class="name"></span>'}
+      <div class="bar-shell"><div class="bar"></div></div>
       <span class="score">${player.total}</span>`;
     row.querySelector('.name').textContent = player.name;
     row.querySelector('.bar').style.width = Math.max(0, Math.min(100, player.total / target * 100)) + '%';
+    if (editingRound) addStepper(row, player, i, scores[player.id] ?? 0);
     chart.appendChild(row);
   });
 
-  const won = first.total >= target && !tied;
   $('#result').hidden = first.total < target;
-  $('#game').classList.toggle('won', won);
-  $('#newGame').hidden = won;
   if (first.total >= target) {
     const count = Object.keys(state.roundScores).length;
     $('#resultAvatar').innerHTML = (tied ? '' : avatar(first.avatar)) + icon('crown');
@@ -342,11 +358,12 @@ function renderChart(animate = false) {
     if (animate && won && $('#result').dataset.winner !== first.id) celebrate();
   }
   $('#result').dataset.winner = won ? first.id : '';
+  renderHistory();
 
   for (const row of chart.children) {
     const before = oldRows.get(row.dataset.id);
     if (!before) continue;
-    const offset = before.top - row.getBoundingClientRect().top;
+    const offset = before.top - row.offsetTop;
     const score = row.querySelector('.score');
     const bar = row.querySelector('.bar');
     if (offset) {
@@ -360,76 +377,61 @@ function renderChart(animate = false) {
   }
 }
 
-function renderRound() {
-  const round = state.currentRound;
-  $('#roundLabel').textContent = `Round ${round}`;
-  $('#prevRound').disabled = round === 1;
-  const scores = state.drafts?.[round] || state.roundScores[round] || {};
-  roundInputs.replaceChildren();
-  state.players.forEach((player, index) => {
-    const row = document.createElement('div');
-    row.className = 'entry';
-    row.innerHTML = `
-      ${avatar(player.avatar)}
-      <label for="points-${index}"></label>
-      <div class="stepper">
-        <button type="button">${icon('minus')}</button>
-        <input type="number" id="points-${index}" min="-999" max="999" step="1" inputmode="numeric">
-        <button type="button">${icon('plus')}</button>
-      </div>`;
-    row.querySelector('label').textContent = player.name;
-    const input = row.querySelector('input');
-    const [minus, plus] = row.querySelectorAll('button');
-    minus.setAttribute('aria-label', `Subtract one point from ${player.name}`);
-    plus.setAttribute('aria-label', `Add one point to ${player.name}`);
-    input.setAttribute('aria-label', `${player.name}, round ${round} score`);
-    input.dataset.playerId = player.id;
-    input.enterKeyHint = index === state.players.length - 1 ? 'done' : 'next';
-    input.value = scores[player.id] ?? 0;
-    function updateLimits() {
-      minus.disabled = input.valueAsNumber <= Number(input.min);
-      plus.disabled = input.valueAsNumber >= Number(input.max);
-    }
+function addStepper(row, player, index, value) {
+  row.insertAdjacentHTML('beforeend', `
+    <div class="stepper">
+      <button type="button">${icon('minus')}</button>
+      <input type="number" id="points-${index}" min="-999" max="999" step="1" inputmode="numeric">
+      <button type="button">${icon('plus')}</button>
+    </div>`);
+  const input = row.querySelector('input');
+  const [minus, plus] = row.querySelectorAll('button');
+  minus.setAttribute('aria-label', `Subtract one point from ${player.name}`);
+  plus.setAttribute('aria-label', `Add one point to ${player.name}`);
+  input.setAttribute('aria-label', `${player.name}, round ${editingRound} score`);
+  input.dataset.playerId = player.id;
+  input.enterKeyHint = index === state.players.length - 1 ? 'done' : 'next';
+  input.value = value;
+  function updateLimits() {
+    minus.disabled = input.valueAsNumber <= Number(input.min);
+    plus.disabled = input.valueAsNumber >= Number(input.max);
+  }
+  updateLimits();
+  function change() {
     updateLimits();
-    function change() {
-      updateLimits();
-      updateDraft();
+    updateDraft();
+  }
+  minus.onclick = () => { input.stepDown(); change(); };
+  plus.onclick = () => { input.stepUp(); change(); };
+  input.oninput = change;
+  input.onfocus = () => {
+    if (input.value === '0') input.value = '';
+    // Let touch browsers position the caret before selecting the old score.
+    else {
+      const value = input.value;
+      input.select();
+      setTimeout(() => {
+        if (document.activeElement === input && input.value === value) input.select();
+      }, 0);
     }
-    minus.onclick = () => { input.stepDown(); change(); };
-    plus.onclick = () => { input.stepUp(); change(); };
-    input.oninput = change;
-    input.onfocus = () => {
-      if (input.value === '0') input.value = '';
-      // Let touch browsers position the caret before selecting the old score.
-      else {
-        const value = input.value;
-        input.select();
-        setTimeout(() => {
-          if (document.activeElement === input && input.value === value) input.select();
-        }, 0);
-      }
-    };
-    input.onblur = () => {
-      if (input.value === '' && !input.validity.badInput) input.value = '0';
-    };
-    input.onkeydown = event => {
-      if (event.key !== 'Enter' || event.isComposing) return;
-      event.preventDefault();
-      if (input.reportValidity()) (row.nextElementSibling?.querySelector('input') || $('#saveRound')).focus();
-    };
-    roundInputs.appendChild(row);
-  });
-  updateActions();
-  renderHistory();
+  };
+  input.onblur = () => {
+    if (input.value === '' && !input.validity.badInput) input.value = '0';
+  };
+  input.onkeydown = event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (input.reportValidity()) (row.nextElementSibling?.querySelector('input') || $('#saveRound')).focus();
+  };
 }
 
 function readScores() {
-  return Object.fromEntries([...roundInputs.querySelectorAll('input')].map(input =>
+  return Object.fromEntries([...chart.querySelectorAll('input')].map(input =>
     [input.dataset.playerId, Number(input.value || 0)]));
 }
 
 function updateDraft() {
-  const round = state.currentRound;
+  const round = editingRound;
   const hadDraft = !!state.drafts?.[round];
   const original = state.roundScores[round] || {};
   const scores = readScores();
@@ -441,75 +443,63 @@ function updateDraft() {
     delete state.drafts[round];
   }
   if (hadDraft !== changed) renderHistory();
-  updateActions();
   save();
-}
-
-function reviewing() {
-  return isSaved(state.currentRound) && !state.drafts?.[state.currentRound];
-}
-
-function updateActions() {
-  const saved = isSaved(state.currentRound);
-  $('#cancelRound').hidden = !state.drafts?.[state.currentRound];
-  $('#saveRound span').textContent = reviewing() ? `Back to round ${nextOpen()}` : saved ? 'Save changes' : 'Save round';
-  $('#saveRound use').setAttribute('href', reviewing() ? '#arrow' : '#check');
 }
 
 function renderHistory() {
   const history = $('#roundHistory');
   history.replaceChildren();
-  const rounds = new Set([nextOpen(), state.currentRound, ...Object.keys(state.roundScores).map(Number),
-    ...Object.keys(state.drafts || {}).map(Number)]);
-  $('#currentRound').hidden = state.currentRound === nextOpen();
+  const rounds = new Set([...Object.keys(state.roundScores), ...Object.keys(state.drafts || {})].map(Number));
+  // The next round already has its own button on the board.
+  const next = nextOpen();
+  rounds.delete(next);
+  $('.history').hidden = !rounds.size;
+  $('#currentRound').hidden = editingRound === null || editingRound === next;
   for (const round of [...rounds].sort((a, b) => a - b)) {
     const button = document.createElement('button');
     const saved = isSaved(round);
     const draft = state.drafts?.[round];
     button.type = 'button';
-    button.className = draft ? 'draft' : saved ? 'saved' : '';
+    button.className = draft ? 'draft' : 'saved';
     button.innerHTML = `${saved ? icon('check') : ''}Round ${round}${draft ? ' · Draft' : ''}`;
-    button.setAttribute('aria-label', `Round ${round}, ${draft ? 'unsaved edits' : saved ? 'saved' : 'not scored'}`);
-    if (state.currentRound === round) button.setAttribute('aria-current', 'step');
+    button.setAttribute('aria-label', `Round ${round}, ${draft ? 'unsaved edits' : 'saved'}`);
+    if (editingRound === round) button.setAttribute('aria-current', 'step');
     button.onclick = () => goToRound(round);
     history.appendChild(button);
   }
 }
 
 function goToRound(round) {
-  state.currentRound = round;
-  save();
-  renderRound();
-  const panel = $('.rounds');
-  if (panel.getBoundingClientRect().top < 0 || panel.getBoundingClientRect().top >= window.innerHeight) {
-    panel.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-  }
-  roundInputs.classList.add('slide');
+  editingRound = round;
+  renderBoard();
+  window.scrollTo(0, 0);
+  const focus = isSaved(round) ? $('#boardTitle') : chart.querySelector('input');
+  focus.focus({ preventScroll: true });
 }
 
-roundInputs.onanimationend = () => roundInputs.classList.remove('slide');
-$('#prevRound').onclick = () => goToRound(state.currentRound - 1);
-$('#nextRound').onclick = () => goToRound(state.currentRound + 1);
-$('#currentRound').onclick = () => goToRound(nextOpen());
-$('#cancelRound').onclick = () => {
-  delete state.drafts[state.currentRound];
-  goToRound(state.currentRound);
-};
+function closeRound(saved) {
+  if (state.drafts) delete state.drafts[editingRound];
+  editingRound = null;
+  save();
+  renderBoard(saved);
+  window.scrollTo(0, 0);
+  $('#boardTitle').focus({ preventScroll: true });
+}
+
+$('#addScores').onclick = $('#currentRound').onclick = () => goToRound(nextOpen());
+$('#prevRound').onclick = () => goToRound(editingRound - 1);
+$('#nextRound').onclick = () => goToRound(editingRound + 1);
+$('#cancelRound').onclick = () => closeRound(false);
 
 $('#roundForm').onsubmit = event => {
   event.preventDefault();
-  if (reviewing()) return goToRound(nextOpen());
-  const round = state.currentRound;
-  const editing = isSaved(round);
+  if (editingRound === null) return;
+  const round = editingRound;
+  const correction = isSaved(round);
+  if (correction && !state.drafts?.[round]) return closeRound(false);
   state.roundScores[round] = readScores();
-  if (state.drafts) delete state.drafts[round];
-  if (!editing) {
-    do { state.currentRound++; } while (isSaved(state.currentRound));
-  }
-  renderChart(true);
-  goToRound(state.currentRound);
-  if (!$('#result').hidden) window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-  notify(`Round ${round} ${editing ? 'updated' : 'saved'}`);
+  closeRound(true);
+  notify(`Round ${round} ${correction ? 'updated' : 'saved'}`);
 };
 
 let toastTimer;
@@ -554,6 +544,7 @@ function restart(keepPlayers) {
   $('#toast').classList.remove('show');
   $('.confetti').replaceChildren();
   delete state.drafts;
+  editingRound = null;
   Object.assign(state, newGame(keepPlayers ? state.players : []));
   save();
   if (keepPlayers) showGame();
