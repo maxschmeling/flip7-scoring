@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Flip 7</title>
+  <defs>
+    <radialGradient id="felt" cx=".45" cy=".32" r=".8">
+      <stop stop-color="#18a184"/><stop offset=".58" stop-color="#08735f"/><stop offset="1" stop-color="#003a33"/>
+    </radialGradient>
+    <linearGradient id="poppy" x2=".3" y2="1"><stop stop-color="#ff8864"/><stop offset="1" stop-color="#e52b27"/></linearGradient>
+    <linearGradient id="mint" x2=".2" y2="1"><stop stop-color="#62f5cc"/><stop offset="1" stop-color="#00a18b"/></linearGradient>
+    <linearGradient id="sun" x2=".15" y2="1"><stop stop-color="#ffe578"/><stop offset="1" stop-color="#ffab0f"/></linearGradient>
+    <filter id="lift" x="-.5" y="-.5" width="2" height="2">
+      <feDropShadow dy="12" stdDeviation="11" flood-color="#002623" flood-opacity=".55"/>
+    </filter>
+    <path id="star" d="M0-25Q3-4 21 0 3 4 0 25-3 4-21 0-3-4 0-25"/>
+    <path id="ray" d="M0 0-20-240H20ZM0 0 20 240H-20Z"/>
+    <g id="rays">
+      <use href="#ray"/><use href="#ray" transform="rotate(20)"/>
+      <use href="#ray" transform="rotate(40)"/><use href="#ray" transform="rotate(60)"/>
+      <use href="#ray" transform="rotate(80)"/><use href="#ray" transform="rotate(100)"/>
+      <use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(140)"/>
+      <use href="#ray" transform="rotate(160)"/>
+    </g>
+    <clipPath id="trim"><rect x="-120" y="-165" width="240" height="330" rx="24"/></clipPath>
+    <g id="card">
+      <rect x="-132" y="-177" width="264" height="354" rx="36" fill="#fffbee"/>
+      <rect x="-120" y="-165" width="240" height="330" rx="24"/>
+      <use href="#rays" clip-path="url(#trim)" fill="#fffbdc" opacity=".18"/>
+    </g>
+    <path id="seven" d="M-86-110H86V-58L6 110H-72L9-50H-86Z"/>
+  </defs>
+  <rect width="512" height="512" fill="url(#felt)"/>
+  <g filter="url(#lift)">
+    <use href="#card" transform="translate(177 263) rotate(-26) scale(.8)" fill="url(#poppy)"/>
+    <use href="#card" transform="translate(335 263) rotate(26) scale(.8)" fill="url(#mint)"/>
+  </g>
+  <g transform="translate(256 258) rotate(-6) scale(1.05)">
+    <use href="#card" filter="url(#lift)" fill="url(#sun)"/>
+    <g stroke-linejoin="round" stroke-width="18">
+      <use href="#seven" y="10" fill="#e98309" stroke="#e98309"/>
+      <use href="#seven" fill="#0c3c35" stroke="#fffbed" paint-order="stroke"/>
+    </g>
+    <g fill="#fffbed">
+      <use href="#star" transform="translate(80 113) scale(.92)"/>
+      <use href="#star" transform="translate(-84 -6) scale(.67)"/>
+    </g>
+  </g>
+  <use href="#star" x="75" y="95" fill="#ffdb57"/>
+  <use href="#star" transform="translate(422 85) scale(.75)" fill="#fffbee"/>
+</svg>

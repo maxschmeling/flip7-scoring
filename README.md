@@ -3,6 +3,14 @@
 A touch-friendly scorekeeper for game night. The scoreboard shows standings beside
 score entry on tablets and larger screens. On phones, score entry comes first.
 
+## Add to an iPhone Home Screen
+
+Open [Flip 7](https://flip7.schmeling.family/) in Safari, tap **Share** and choose
+**Add to Home Screen**. If needed, tap **More** to see the option.
+Leave **Open as Web App** on if shown, then tap **Add**.
+Start your next game from the **Flip 7** icon. Safari and the Home Screen app
+[store scores and saved players separately](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/#web-apps).
+
 ## Run locally
 Open `index.html` in your browser. Keep the CSS, scripts and `assets/` folder
 beside it. The app uses local artwork and a bundled [Outfit font](assets/outfit-license.txt).
@@ -52,7 +60,11 @@ The script runs the same build and uploads `dist/` to Cloudflare.
 
 The 1200×630 sharing image is `social-preview.png`. Its editable source,
 `social-preview.svg`, uses the local font and card back. Open Graph and Twitter
-metadata use the live Pages origin while DNS for `flip7.schmeling.family` is pending.
+metadata use the Pages origin.
+
+The Home Screen artwork is in `app-icon.svg`. After editing it, export opaque
+square PNGs at 180px (`apple-touch-icon.png`), 192px (`assets/icon-192.png`)
+and 512px (`assets/icon-512.png`). The build copies these files as-is.
 
 Namecheap retains authoritative DNS for `schmeling.family`. The `flip7` CNAME
 must point to `flip7-schmeling.pages.dev` and the custom domain must also be
